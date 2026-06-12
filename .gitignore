@@ -1,0 +1,6 @@
+# 工具元数据
+.reasonix/
+.codegraph/
+
+# 原始 PNG 图片（已有 webp 版本）
+七仙女.png
