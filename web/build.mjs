@@ -40,6 +40,7 @@ await collect(path.join(root,'world'), '');
 lore.sort((a,b) => (a.group === '世界总纲' ? -1 : b.group === '世界总纲' ? 1 : a.group.localeCompare(b.group,'zh-CN')) || a.title.localeCompare(b.title,'zh-CN'));
 lore.forEach((l,i) => l.id = String(i+1).padStart(2,'0'));
 const pad = n => String(n).padStart(2,'0');
+const characters = JSON.parse(await readFile(path.join(here,'characters.json'),'utf8'));
 const logo = '<span class="seal" aria-hidden="true">梦</span>';
 const icon = (name, size=18) => {
   const shapes = {
@@ -52,23 +53,40 @@ const icon = (name, size=18) => {
   };
   return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${shapes[name]}</svg>`;
 };
-const header = (base, active) => `<header class="site-header"><div class="header-inner"><a class="brand" href="${base}index.html">${logo}<span><strong>梦神录</strong><small>LEGEND OF DREAMS</small></span></a><nav aria-label="主导航"><a class="${active==='home'?'active':''}" href="${base}index.html">首页</a><a class="${active==='chapters'?'active':''}" href="${base}index.html#chapters">章节目录</a><a class="${active==='lore'?'active':''}" href="${base}world.html">世界设定</a></nav><a class="header-read" data-continue href="${base}chapters/01.html">${icon('book')}<span>继续阅读</span></a></div></header>`;
+const header = (base, active) => `<header class="site-header"><div class="header-inner"><a class="brand" href="${base}index.html">${logo}<span><strong>梦神录</strong><small>LEGEND OF DREAMS</small></span></a><nav aria-label="主导航"><a class="${active==='home'?'active':''}" href="${base}index.html">首页</a><a class="${active==='chapters'?'active':''}" href="${base}index.html#chapters">章节目录</a><a class="${active==='characters'?'active':''}" href="${base}characters.html">人物画廊</a><a class="${active==='lore'?'active':''}" href="${base}world.html">世界设定</a></nav><a class="header-read" data-continue href="${base}chapters/01.html">${icon('book')}<span>继续阅读</span></a></div></header>`;
 const footer = base => `<footer><div><span>梦神录 · 东方奇幻长篇</span><a href="${base}index.html">返回首页 ↑</a></div></footer>`;
 const page = (title, base, active, content, extra='') => `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#193d3d"><title>${escape(title)} · 梦神录</title><link rel="stylesheet" href="${base}style.css"></head><body data-base="${base}">${header(base,active)}${content}${footer(base)}${extra}<script src="${base}app.js" defer></script></body></html>`;
 const landscape = `<svg class="landscape" viewBox="0 0 1440 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="mist" x2="0" y2="1"><stop stop-color="#678b80" stop-opacity=".2"/><stop offset="1" stop-color="#102d30" stop-opacity=".8"/></linearGradient></defs><g fill="url(#mist)" stroke="#89a69a" stroke-opacity=".28"><path d="M0 248 75 206 124 220 201 137 251 190 292 169 365 235 438 199 520 258 615 219 701 268 800 214 878 247 963 171 1020 201 1105 112 1170 172 1230 144 1330 220 1440 169V400H0Z"/><path d="M0 291 85 254 150 265 220 210 260 246 320 237 403 292 487 255 559 300 668 273 750 310 830 274 930 300 1010 246 1090 267 1190 204 1260 252 1330 228 1440 272V400H0Z"/></g><g fill="none" stroke="#b6bd9d" stroke-opacity=".19"><path d="M0 304 85 267 150 278 220 224 260 259 320 250 403 305 487 268 559 313 668 286 750 323 830 287 930 313 1010 259 1090 280 1190 217 1260 265 1330 241 1440 285"/><path d="M0 316 85 279 150 290 220 236 260 271 320 262 403 317 487 280 559 325 668 298 750 335 830 299 930 325 1010 271 1090 292 1190 229 1260 277 1330 253 1440 297"/><path d="M0 342Q180 310 350 340T700 344 1060 334 1440 326M0 353Q180 321 350 351T700 355 1060 345 1440 337M0 365Q180 333 350 363T700 367 1060 357 1440 349"/></g></svg>`;
 const chapterRows = chapters.map(c => `<a class="chapter-card" data-chapter data-volume="${c.volume}" data-search="${escape(c.title+' '+nums[c.n-1]+' '+c.n)}" href="chapters/${pad(c.n)}.html"><span class="chapter-num">${pad(c.n)}</span><span class="chapter-info"><small>第${nums[c.n-1]}章</small><strong>${escape(c.title)}</strong></span><span class="card-arrow">${icon('chevron',16)}</span></a>`).join('');
 const worldCards = lore.filter(l => l.group === '世界总纲' || ['创世神系谱','混元杀神领域与禁术','世界树与科技纪元'].includes(l.title)).map(l => `<a class="world-card" href="world/${l.id}.html"><span>${icon('tree',22)}</span><small>${escape(l.group)}</small><strong>${escape(l.title)}</strong><b>查看设定 ${icon('arrow',15)}</b></a>`).join('');
+const characterCard = (c,base='') => `<a class="character-card" data-character data-category="${escape(c.category)}" href="${base}characters/${c.id}.html"><div class="portrait"><img src="${base}images/characters/${c.id}.webp" alt="${escape(c.name)}角色肖像" loading="lazy"></div><div class="character-caption"><small>${escape(c.category)}</small><strong>${escape(c.name)}</strong><span>${escape(c.subtitle)}</span></div></a>`;
 const home = `<main><section class="hero">${landscape}<div class="hero-inner"><div class="hero-copy"><div class="eyebrow"><i></i> 东方奇幻长篇 <span>·</span> 全书完结</div><h1>梦神录</h1><p class="hero-sub">天地入梦，万界成书。</p><p class="hero-desc">从上古神话到世界树的觉醒，在仙道与科技交汇之处，探寻九子同出的宿命。</p><div class="hero-actions"><a class="primary" href="chapters/01.html">${icon('book')} 开始阅读 ${icon('arrow')}</a><a class="secondary" href="#chapters">浏览目录</a></div></div><div class="hero-art"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><figure><img src="images/七仙女.webp" alt="玉帝七女 · 七仙女插画"><figcaption>天界人物志 <span>·</span> 七仙女</figcaption></figure></div></div></section>
 <section class="content" id="chapters"><div class="section-heading"><div><div class="kicker">THE CHAPTERS</div><h2>章节目录</h2></div><span class="count">${chapters.length} 章 · 已完结</span></div><div class="directory-tools"><div class="filters" role="group" aria-label="卷次筛选"><button class="selected" data-filter="all">全部章节</button><button data-filter="1">第一卷</button><button data-filter="2">第二卷</button><button data-filter="3">第三卷</button></div><label class="search">${icon('search',17)}<input id="search" type="search" placeholder="搜索章节标题" aria-label="搜索章节标题"></label></div><div class="chapter-grid">${chapterRows}</div><p id="empty" hidden>没有找到匹配的章节。</p></section>
+<section class="content world-section"><div class="section-heading"><div><div class="kicker">CHARACTER GALLERY</div><h2>人物画廊</h2></div><a class="text-link" href="characters.html">全部人物 ${icon('arrow',16)}</a></div><div class="character-grid">${characters.slice(0,4).map(c=>characterCard(c)).join('')}</div></section>
 <section class="content world-section"><div class="section-heading"><div><div class="kicker">WORLD ARCHIVE</div><h2>世界设定</h2></div><a class="text-link" href="world.html">全部设定 ${icon('arrow',16)}</a></div><div class="world-grid">${worldCards}</div></section></main>`;
 await rm(out,{recursive:true,force:true});
-for (const dir of ['', 'chapters','world','images']) await mkdir(path.join(out,dir),{recursive:true});
+for (const dir of ['', 'chapters','world','images/characters','characters']) await mkdir(path.join(out,dir),{recursive:true});
 const save = (f,s) => writeFile(path.join(out,f),s,'utf8');
 await save('index.html',page('东方奇幻长篇', '', 'home',home));
 const loreIndex = `<main class="content archive"><div class="kicker">WORLD ARCHIVE</div><h1>世界设定</h1><p class="intro">神系、地理与秘术，收录《梦神录》的世界设定。</p>${[...new Set(lore.map(l=>l.group))].map(g=>`<h2>${escape(g)}</h2><div class="world-grid">${lore.filter(l=>l.group===g).map(l=>`<a class="world-card" href="world/${l.id}.html"><small>${escape(g)}</small><strong>${escape(l.title)}</strong><b>查看设定 ${icon('arrow',15)}</b></a>`).join('')}</div>`).join('')}</main>`;
 await save('world.html',page('世界设定','','lore',loreIndex));
+const gallery = `<main class="content archive"><div class="kicker">CHARACTER GALLERY</div><h1>人物画廊</h1><p class="intro">三界人物志，循着肖像走近《梦神录》中的人物。</p><div class="filters gallery-filters" role="group" aria-label="人物分类">${['全部','仙门','冥界','科技纪元'].map((g,i)=>`<button class="${i===0?'selected':''}" data-character-filter="${g}">${g}</button>`).join('')}</div><div class="character-grid">${characters.map(c=>characterCard(c)).join('')}</div></main>`;
+await save('characters.html',page('人物画廊','','characters',gallery));
+for (const c of characters) {
+  const related = lore.find(l=>l.title===c.lore);
+  if (!related) throw Error('人物关联设定不存在：'+c.lore);
+  const detail = `<main class="content character-detail"><a class="text-link" href="../characters.html">← 返回人物画廊</a><div class="character-profile"><figure><img src="../images/characters/${c.id}.webp" alt="${escape(c.name)}角色肖像"></figure><div><div class="kicker">CHARACTER GALLERY · ${escape(c.category)}</div><h1>${escape(c.name)}</h1><p class="profile-subtitle">${escape(c.subtitle)}</p><p class="profile-description">${escape(c.description)}</p><a class="primary" href="../world/${related.id}.html">相关设定 · ${escape(related.title)} ${icon('arrow')}</a></div></div></main>`;
+  await save(`characters/${c.id}.html`,page(c.name,'../','characters',detail));
+  await copyFile(path.join(root,'assets/images/characters',c.id+'.webp'),path.join(out,'images/characters',c.id+'.webp'));
+}
 function markdown(raw) {
-  return marked.parse(raw.replaceAll('/assets/images/七仙女.webp','../images/七仙女.webp'));
+  const html = marked.parse(raw.replaceAll('/assets/images/七仙女.webp','../images/七仙女.webp'));
+  return html.replace(/<a href="([^"]+\.md(?:#[^"]*)?)"[^>]*>([\s\S]*?)<\/a>/g, (_,href,label) => {
+    if (/^https?:/.test(href)) return _;
+    const filename = decodeURIComponent(href.split('#')[0]).split('/').at(-1).slice(0,-3);
+    const target = lore.find(l => l.title === filename);
+    return target ? `<a href="../world/${target.id}.html">${label}</a>` : label;
+  });
 }
 for (const c of chapters) {
   const prev = chapters[chapters.indexOf(c)-1], next = chapters[chapters.indexOf(c)+1];
