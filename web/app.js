@@ -1,0 +1,45 @@
+(() => {
+  const get = key => { try { return localStorage.getItem('mengshenlu:' + key); } catch { return null; } };
+  const set = (key,value) => { try { localStorage.setItem('mengshenlu:' + key, String(value)); } catch {} };
+  const reading = document.querySelector('[data-reading]');
+  if (reading) set('chapter', reading.dataset.reading);
+  const resume = document.querySelector('[data-continue]');
+  const last = Number(get('chapter'));
+  if (resume && Number.isInteger(last) && last >= 1 && last <= 99) {
+    resume.href = document.body.dataset.base + 'chapters/' + String(last).padStart(2,'0') + '.html';
+  }
+  const cards = [...document.querySelectorAll('[data-chapter]')];
+  const search = document.querySelector('#search');
+  const filters = [...document.querySelectorAll('[data-filter]')];
+  let volume = 'all';
+  function filter() {
+    const query = (search?.value || '').trim().toLowerCase();
+    let visible = 0;
+    for (const card of cards) {
+      const show = (volume === 'all' || card.dataset.volume === volume) && card.dataset.search.toLowerCase().includes(query);
+      card.hidden = !show;
+      if (show) visible++;
+    }
+    const empty = document.querySelector('#empty');
+    if (empty) empty.hidden = visible > 0;
+  }
+  for (const button of filters) button.addEventListener('click', () => {
+    volume = button.dataset.filter;
+    for (const b of filters) { b.classList.toggle('selected', b === button); b.setAttribute('aria-pressed', String(b === button)); }
+    filter();
+  });
+  search?.addEventListener('input', filter);
+  let size = Math.min(26, Math.max(16, Number(get('size')) || 19));
+  const applySize = () => document.documentElement.style.setProperty('--reading-size', size + 'px');
+  applySize();
+  document.querySelector('#smaller')?.addEventListener('click', () => { size = Math.max(16,size-1); set('size',size); applySize(); });
+  document.querySelector('#larger')?.addEventListener('click', () => { size = Math.min(26,size+1); set('size',size); applySize(); });
+  const theme = document.querySelector('#theme');
+  function applyTheme() {
+    const night = get('night') === 'true';
+    document.body.classList.toggle('night',night);
+    if (theme) theme.textContent = night ? '日间' : '夜间';
+  }
+  applyTheme();
+  theme?.addEventListener('click', () => { set('night',get('night') !== 'true'); applyTheme(); });
+})();
