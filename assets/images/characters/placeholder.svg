@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" role="img" aria-labelledby="title desc">
+  <title id="title">画像待补</title>
+  <desc id="desc">人物画像暂未补齐的中式纹样占位图</desc>
+  <defs>
+    <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#274b48"/>
+      <stop offset="1" stop-color="#142f32"/>
+    </linearGradient>
+    <pattern id="clouds" width="96" height="96" patternUnits="userSpaceOnUse">
+      <path d="M4 50c18-22 34-22 48 0 14-22 30-22 40 0" fill="none" stroke="#d8bd82" stroke-opacity=".18" stroke-width="3"/>
+      <circle cx="48" cy="50" r="4" fill="#d8bd82" fill-opacity=".22"/>
+    </pattern>
+  </defs>
+  <rect width="600" height="900" fill="url(#paper)"/>
+  <rect x="22" y="22" width="556" height="856" rx="18" fill="url(#clouds)" stroke="#d8bd82" stroke-opacity=".55" stroke-width="2"/>
+  <path d="M300 155v470M105 390h390" stroke="#d8bd82" stroke-opacity=".35" stroke-width="2"/>
+  <circle cx="300" cy="390" r="142" fill="none" stroke="#d8bd82" stroke-opacity=".55" stroke-width="2"/>
+  <circle cx="300" cy="390" r="112" fill="none" stroke="#d8bd82" stroke-opacity=".22" stroke-width="12" stroke-dasharray="3 15"/>
+  <text x="300" y="372" fill="#ead7ab" font-family="Noto Serif SC, Songti SC, serif" font-size="48" text-anchor="middle">画像待补</text>
+  <text x="300" y="430" fill="#b8c9b6" font-family="Microsoft YaHei, sans-serif" font-size="20" text-anchor="middle" letter-spacing="5">PORTRAIT PENDING</text>
+  <text x="300" y="790" fill="#d8bd82" font-family="Noto Serif SC, Songti SC, serif" font-size="24" text-anchor="middle" letter-spacing="8">梦神录 · 人物志</text>
+</svg>

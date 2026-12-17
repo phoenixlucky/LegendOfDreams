@@ -20,3 +20,9 @@ npx --yes http-server web/_site
 在仓库 Settings → Pages → Build and deployment 中将 Source 设为 GitHub Actions。推送到 `main` 后，工作流会生成并部署网站。也可在 Actions 中手动运行“发布梦神录”。
 
 项目地址使用 GitHub Pages 默认路径 `https://phoenixlucky.github.io/LegendOfDreams/`。如需独立域名，请先在 Pages 设置中填写已拥有的完整域名并配置 DNS。
+
+## 人物画廊维护（2026-12-17）
+
+- 人物以 `web/characters.json` 为唯一目录，收录范围是 `world/神系与人物/人物小传.md` 的正式角色；仅被提及的人物与无名群体不拆成独立卡片。
+- 有画像时放在 `assets/images/characters/<id>.webp`；未提供画像时构建自动回退到 `assets/images/characters/placeholder.svg` 并标注“画像待补”，无需复制占位文件或改模板。
+- 新增或替换画像后运行 `node web/build.mjs` 与 `node web/check.mjs`，前者重建 `web/_site/`，后者核对人物卡片、分类、画像回退和本地链接。

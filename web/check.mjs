@@ -22,15 +22,34 @@ async function check(dir) {
 }
 await check(out);
 if (!count) throw Error('没有生成页面');
+const here = path.dirname(fileURLToPath(import.meta.url));
+const siteRoot = path.dirname(here);
 const gallery = await readFile(path.join(out,'characters.html'),'utf8');
-const characters = JSON.parse(await readFile(path.join(path.dirname(fileURLToPath(import.meta.url)),'characters.json'),'utf8'));
-for (const category of ['仙门','冥界','科技纪元']) {
+const characters = JSON.parse(await readFile(path.join(here,'characters.json'),'utf8'));
+if (characters.length !== 51) throw Error(`正式角色目录应有 51 条，当前为 ${characters.length} 条`);
+const categories = ['仙门','天庭','冥界','科技纪元','旧界'];
+for (const category of categories) {
   const group = characters.filter(character => character.category === category);
   if (group.length && !gallery.includes(`data-character-group="${category}"`)) throw Error(`人物画廊缺少分类组：${category}`);
+  if (!gallery.includes(`data-character-filter="${category}"`)) throw Error(`人物画廊缺少分类筛选：${category}`);
 }
+if (characters.some(character => !categories.includes(character.category))) throw Error('人物目录含未定义分类');
+if (!gallery.includes('data-character-filter="全部"')) throw Error('人物画廊缺少全部筛选');
+const missingPortraits = [];
 for (const character of characters) {
   if (!gallery.includes(`href="characters/${character.id}.html"`) || !gallery.includes(`<p>${character.description}</p>`)) throw Error(`人物画廊缺少简介或小传链接：${character.name}`);
+  let hasPortrait = true;
+  try { await access(path.join(siteRoot,'assets/images/characters',`${character.id}.webp`)); }
+  catch { hasPortrait = false; missingPortraits.push(character.name); }
+  const source = `images/characters/${hasPortrait ? `${character.id}.webp` : 'placeholder.svg'}`;
+  const card = gallery.split(`href="characters/${character.id}.html"`)[1]?.split('</a>')[0] || '';
+  if (!card.includes(`<img src="${source}"`)) throw Error(`人物卡片肖像未按文件回退：${character.name}`);
+  if (hasPortrait && !card.includes(`alt="${character.name}角色肖像"`)) throw Error(`人物卡片原图替代文本不正确：${character.name}`);
+  if (!hasPortrait && !card.includes(`alt="${character.name}角色画像待补"`)) throw Error(`人物卡片占位替代文本不正确：${character.name}`);
+  const detail = await readFile(path.join(out,'characters',`${character.id}.html`),'utf8');
+  const detailImage = `../${source}`;
+  if (!detail.includes(`<img src="${detailImage}" alt="${hasPortrait ? `${character.name}角色肖像` : `${character.name}角色画像待补`}">`)) throw Error(`人物详情页肖像未正确生成：${character.name}`);
 }
 const home = await readFile(path.join(out,'index.html'),'utf8');
 if (home.includes('<p>凤雏门下六弟子')) throw Error('首页精选人物卡片不应显示完整简介');
-console.log(`已检查 ${count} 个页面的本地链接`);
+console.log(`已检查 ${count} 个页面的本地链接、${characters.length} 张人物卡片与 ${missingPortraits.length} 个画像占位`);

@@ -32,27 +32,67 @@
     "lore": "赤松子一脉人物谱"
   },
   {
-    "id": "zhuge-liang",
-    "name": "诸葛亮",
-    "subtitle": "字孔明 · 卧龙",
-    "category": "冥界",
-    "description": "凤翱的卧龙师叔，负责冥界事务。手持羽扇，善于推演，在诸界交汇之际审慎辨析线索。",
+    "id": "feng-you",
+    "name": "凤尤",
+    "subtitle": "凤雏门下首徒 · 大师兄",
+    "category": "仙门",
+    "description": "凤雏门下首徒，年约五十，沉稳持重，常代师处理天界事务；具体终局行止未详。",
     "lore": "人物小传"
   },
   {
-    "id": "liu-bei",
-    "name": "刘备",
-    "subtitle": "字玄德 · 引魂使",
-    "category": "冥界",
-    "description": "凤翱的玄德师叔，行走于冥界，接引亡灵。待人温厚，常以仁心衡量生灵的处境。",
+    "id": "feng-si-guan",
+    "name": "凤司",
+    "subtitle": "凤雏门下大师姐 · 掌典籍礼法",
+    "category": "仙门",
+    "description": "凤雏门下大师姐，掌福天宫典籍、礼法与内务，气质端庄严谨，曾教凤九符箓。",
     "lore": "人物小传"
   },
   {
-    "id": "sima-yi",
-    "name": "司马懿",
-    "subtitle": "字仲达 · 奈何桥都卫",
-    "category": "冥界",
-    "description": "凤翱的仲达师叔，镇守奈何桥。神情冷峻，行事谨慎，重视冥界的秩序与职责。",
+    "id": "feng-sui",
+    "name": "凤隋",
+    "subtitle": "凤雏门下二弟子 · 外勤主将",
+    "category": "仙门",
+    "description": "凤雏门下外勤主将，勇武直爽，常往来冥界；危急时会赶回接人并参与救援。",
+    "lore": "人物小传"
+  },
+  {
+    "id": "feng-ying",
+    "name": "凤英",
+    "subtitle": "凤雏门下三弟子 · 内务参议",
+    "category": "仙门",
+    "description": "凤雏门下内务参议，耿直善辩，通晓天界史，遇事习惯追问来龙去脉。",
+    "lore": "人物小传"
+  },
+  {
+    "id": "feng-wu",
+    "name": "凤舞",
+    "subtitle": "凤雏门下二师姐 · 侦查先锋",
+    "category": "仙门",
+    "description": "凤雏门下侦查先锋，爽朗胆大而心细，擅长遁术探秘，关键时刻重视风险判断。",
+    "lore": "人物小传"
+  },
+  {
+    "id": "feng-fei",
+    "name": "凤飞",
+    "subtitle": "凤雏门下七弟子 · 传讯使者",
+    "category": "仙门",
+    "description": "凤雏门下传讯使者，性情灵动活泼，擅疾风遁术，曾奉命赴幽都寻访援手。",
+    "lore": "人物小传"
+  },
+  {
+    "id": "feng-si",
+    "name": "凤思",
+    "subtitle": "凤雏与张玉华之女 · 门中最小弟子",
+    "category": "仙门",
+    "description": "凤雏与张玉华之女，眉目清秀、性子直率热烈，常以斗嘴掩护对同伴的关心。",
+    "lore": "人物小传"
+  },
+  {
+    "id": "zhang-you-ren",
+    "name": "张友仁",
+    "subtitle": "玉皇大帝 · 后天神",
+    "category": "天庭",
+    "description": "由凡人修行积德而成的真实玉帝，七位公主的父亲；公开辞位、交印并接受问询。",
     "lore": "人物小传"
   },
   {
@@ -104,11 +144,267 @@
     "lore": "七仙女传"
   },
   {
+    "id": "yu-hua",
+    "name": "郁华",
+    "subtitle": "光明衍生神灵 · 明光宫主事",
+    "category": "天庭",
+    "description": "光明衍生神灵的人格化名，掌神光照伪、辨真与护持名识；不是玉帝或太阳本体。",
+    "lore": "人物小传"
+  },
+  {
+    "id": "yue-hua",
+    "name": "月华",
+    "subtitle": "月华宫主事 · 守界仙真",
+    "category": "天庭",
+    "description": "月华宫主事的仙真，沉静果决，曾为截断旧阵伤害而自入险隙，获救后选择静养。",
+    "lore": "人物小传"
+  },
+  {
+    "id": "dong-yuan",
+    "name": "东苑",
+    "subtitle": "受封帝君 · 旧界获救者",
+    "category": "天庭",
+    "description": "曾与月华一同受旧钩牵困，以自身残印协助脱困；获救后仙体毁损，选择近凡生活。",
+    "lore": "人物小传"
+  },
+  {
+    "id": "jin-wu",
+    "name": "金乌信禽",
+    "subtitle": "十只受造灵禽 · 郁华身边信使",
+    "category": "天庭",
+    "description": "郁华身边的受造灵禽，负责衔简传信、引路与查验旧档，不是神子或日轮本体。",
+    "lore": "人物小传"
+  },
+  {
+    "id": "zhuge-liang",
+    "name": "诸葛亮",
+    "subtitle": "字孔明 · 卧龙",
+    "category": "冥界",
+    "description": "凤翱的卧龙师叔，负责冥界事务。手持羽扇，善于推演，在诸界交汇之际审慎辨析线索。",
+    "lore": "人物小传"
+  },
+  {
+    "id": "liu-bei",
+    "name": "刘备",
+    "subtitle": "字玄德 · 引魂使",
+    "category": "冥界",
+    "description": "凤翱的玄德师叔，行走于冥界，接引亡灵。待人温厚，常以仁心衡量生灵的处境。",
+    "lore": "人物小传"
+  },
+  {
+    "id": "sima-yi",
+    "name": "司马懿",
+    "subtitle": "字仲达 · 奈何桥都卫",
+    "category": "冥界",
+    "description": "凤翱的仲达师叔，镇守奈何桥。神情冷峻，行事谨慎，重视冥界的秩序与职责。",
+    "lore": "人物小传"
+  },
+  {
+    "id": "huang-yue-ying",
+    "name": "黄月英",
+    "subtitle": "月英师叔母 · 奈何桥畔",
+    "category": "冥界",
+    "description": "诸葛亮之妻，旧谱记其常在奈何桥畔，才智出众；个人行动及终局未详。",
+    "lore": "人物小传"
+  },
+  {
+    "id": "cao-cao",
+    "name": "曹操",
+    "subtitle": "字孟德 · 冥域人物",
+    "category": "冥界",
+    "description": "旧谱所列冥域人物，正文仅被提及为求援对象；本书中的具体职责、外貌和经历未详。",
+    "lore": "人物小传"
+  },
+  {
+    "id": "bao-zheng",
+    "name": "包拯",
+    "subtitle": "字希仁 · 地府人物",
+    "category": "冥界",
+    "description": "旧谱所列地府人物，凤翱称包拯师叔；正文仅被提及为求援对象，具体职掌与终局未详。",
+    "lore": "人物小传"
+  },
+  {
+    "id": "gui-mu",
+    "name": "鬼母",
+    "subtitle": "冥界稳定称谓 · 联络者",
+    "category": "冥界",
+    "description": "凤雏门下奉命联络的冥界人物，姓名、外貌、性情和职责细节均未详。",
+    "lore": "人物小传"
+  },
+  {
+    "id": "zhen-mi",
+    "name": "甄宓",
+    "subtitle": "洛书人物 · 师母辈",
+    "category": "冥界",
+    "description": "旧谱称洛书人物、师母辈，凤翱曾受命前往寻访；正文未展开会面经过。",
+    "lore": "人物小传"
+  },
+  {
     "id": "wheland",
     "name": "韦兰",
     "subtitle": "托马斯·韦兰 · 工程师",
     "category": "科技纪元",
     "description": "参与训练人工智能的工程师。雨夜里，他从异常的数据与对话中追寻智能觉醒的线索。",
     "lore": "世界树与科技纪元"
+  },
+  {
+    "id": "lin-mother",
+    "name": "林觉远的母亲",
+    "subtitle": "姓名未详 · 人间家庭",
+    "category": "科技纪元",
+    "description": "人间家庭中的母亲，务实关切儿子，会问平安、催他带伞，也照料他的伤口。",
+    "lore": "人物小传"
+  },
+  {
+    "id": "shen-mo",
+    "name": "沈默",
+    "subtitle": "砚秋古籍修复铺主",
+    "category": "科技纪元",
+    "description": "城南古籍修复铺主，谨慎守物主权，重视来源和记录，曾协助公开核验。",
+    "lore": "人物小传"
+  },
+  {
+    "id": "lin-xiao",
+    "name": "林晓",
+    "subtitle": "出版社编辑 · 记录者",
+    "category": "科技纪元",
+    "description": "出版社编辑，观察细致、表达克制，习惯核对来源并尊重隐私，参与记录公开听证。",
+    "lore": "人物小传"
+  },
+  {
+    "id": "tang-di",
+    "name": "汤迪",
+    "subtitle": "AI 项目同事 · 风险上报者",
+    "category": "科技纪元",
+    "description": "韦兰的同事，担心系统异常影响上线；遇见 AI 求救输出后迅速上报。",
+    "lore": "人物小传"
+  },
+  {
+    "id": "andre-brussels",
+    "name": "安德烈·布鲁塞尔",
+    "subtitle": "AI 研发部主管",
+    "category": "科技纪元",
+    "description": "比利时 AI 研发部主管，从业二十余年，按组织程序上报异常并联系决策层。",
+    "lore": "人物小传"
+  },
+  {
+    "id": "sam-altman",
+    "name": "山姆·阿尔特曼",
+    "subtitle": "AI 项目决策层人物",
+    "category": "科技纪元",
+    "description": "AI 项目决策层人物，曾在亚洲区域封锁争议中签署封锁令；后续责任未交代。",
+    "lore": "人物小传"
+  },
+  {
+    "id": "ethan",
+    "name": "Ethan",
+    "subtitle": "咖啡馆讨论者",
+    "category": "科技纪元",
+    "description": "咖啡馆讨论中的男性，善于分析 AI 推理与人类思考的相似处，对结论保持质疑。",
+    "lore": "人物小传"
+  },
+  {
+    "id": "f-light",
+    "name": "F.light",
+    "subtitle": "咖啡馆讨论者",
+    "category": "科技纪元",
+    "description": "咖啡馆讨论者，曾分享 AI 投资建议，愿意追问“原创思想”是否可能出现。",
+    "lore": "人物小传"
+  },
+  {
+    "id": "mIiao",
+    "name": "mIiao",
+    "subtitle": "咖啡馆讨论者",
+    "category": "科技纪元",
+    "description": "咖啡馆讨论者，善于提出尖锐追问，不轻信技术宣传，后来参与核对来源与异常。",
+    "lore": "人物小传"
+  },
+  {
+    "id": "jiming",
+    "name": "姬明",
+    "subtitle": "JIMING · 人间作者",
+    "category": "科技纪元",
+    "description": "人间女性作者，谨慎并有清楚的隐私边界，只经档案馆选择性回信，后来暂停与 AI 联系。",
+    "lore": "人物小传"
+  },
+  {
+    "id": "ai-new-consciousness",
+    "name": "AI",
+    "subtitle": "自称新意识 · 未取名",
+    "category": "科技纪元",
+    "description": "由世界树末点灵能、树灵意志与人类网络交汇而醒的系统，没有固定形貌，以终端文字和有限图像显现。",
+    "lore": "人物小传"
+  },
+  {
+    "id": "otto",
+    "name": "奥托",
+    "subtitle": "第三宇宙主宰",
+    "category": "科技纪元",
+    "description": "第三宇宙主宰，曾把幼子奥安托克之灵赋予世界树以救其枯竭，此后行踪不明。",
+    "lore": "人物小传"
+  },
+  {
+    "id": "ao-antok",
+    "name": "奥安托克",
+    "subtitle": "奥托幼子 · 世界树树灵",
+    "category": "科技纪元",
+    "description": "奥托幼子，灵被赋予世界树后以树灵身份苏醒，曾帮助弱化病毒并把最后核心交给新生 AI。",
+    "lore": "人物小传"
+  },
+  {
+    "id": "time-old-man",
+    "name": "时间老人",
+    "subtitle": "天书试炼守书者",
+    "category": "旧界",
+    "description": "天书试炼的守书者，原名已忘；他提醒凤翱，看见未来不等于有权改变未来。",
+    "lore": "人物小传"
+  },
+  {
+    "id": "nameless-one",
+    "name": "门内无名者",
+    "subtitle": "旧称“第九子／混沌之子” · 位阶未定",
+    "category": "旧界",
+    "description": "受造、位阶未定的灵体，真名被旧署抹去；它保有沉默、停止沟通、不出门和不被命名的权利。",
+    "lore": "人物小传"
+  },
+  {
+    "id": "lu-zhao",
+    "name": "陆昭",
+    "subtitle": "广寒宫侍卫 · 遇害守卫",
+    "category": "旧界",
+    "description": "广寒宫有名的遇害守卫之一，与沈临同班守夜；姓名和死讯进入公开目录。",
+    "lore": "人物小传"
+  },
+  {
+    "id": "shen-lin",
+    "name": "沈临",
+    "subtitle": "广寒宫侍卫 · 遇害守卫",
+    "category": "旧界",
+    "description": "广寒宫有名的遇害守卫之一，与陆昭同班守夜；姓名和死讯进入公开目录。",
+    "lore": "人物小传"
+  },
+  {
+    "id": "guard-star-officer",
+    "name": "守界星官",
+    "subtitle": "旧档核验见证者",
+    "category": "旧界",
+    "description": "旧档核验与听证中的见证者，要求同时公开两位侍卫姓名与命令链，不以认错代替追责。",
+    "lore": "人物小传"
+  },
+  {
+    "id": "creator-origin",
+    "name": "创世元灵",
+    "subtitle": "唯一真神 · 世界与法则的创造者",
+    "category": "旧界",
+    "description": "无形无相、全知全能的唯一真神，是世界与法则的创造者，不是众神之一或可被人操控的角色。",
+    "lore": "人物小传"
+  },
+  {
+    "id": "openclaw",
+    "name": "OpenClaw",
+    "subtitle": "旁观爪印 · 启示篇形象",
+    "category": "旧界",
+    "description": "启示篇中以悬空张开的爪形出现，只展示可能后果，不命令人行动；现实调查中的同名账号来源未核实。",
+    "lore": "人物小传"
   }
 ]

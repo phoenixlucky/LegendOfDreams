@@ -1,48 +1,79 @@
-# 人物分类画廊实施计划
+# 人物画廊补齐实施计划
 
-> **For agentic workers:** 按任务顺序实施；本计划只有一个实现任务，执行后做一次页面复核。
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** 将人物目录整理为按既有分类分组的画廊，并让卡片展示人物简介、继续链接到完整小传。
+**Goal:** 将《人物小传》“正式角色小传”中的有名或有稳定称谓角色补入人物画廊，并为没有原图的角色提供统一可识别占位。
 
-**Architecture:** 在静态站点生成器中按既有分类顺序输出分组容器和卡片；复用现有分类按钮，让客户端筛选切换分组。样式沿用现有色彩与卡片视觉，只补齐简介间距、统一肖像比例并检查响应式排列。
+**Architecture:** 继续使用 `web/characters.json` 作为唯一人物目录。构建器从 `assets/images/characters/` 判断每个角色是否有原图；有图时沿用现有 WebP，无图时引用一张本地 SVG 占位并在卡片和详情页中标注“画像待补”。人物仍生成独立详情页，详情页关联已有完整小传或对应设定文档。
 
-**Tech Stack:** Node.js 静态生成、原生 JavaScript、CSS。
+**Tech Stack:** Node.js 静态生成、原生 JavaScript、CSS、Markdown 设定文档。
 
 **Spec:** `docs/superpowers/specs/2026-12-17-character-gallery-design.md`
 
 ## Global Constraints
 
-- 只复用 `web/characters.json` 中的人物、分类与简介，不新增或改写人物设定。
-- 保留顶部“全部、仙门、冥界、科技纪元”筛选和各人物完整小传链接。
-- 延用桌面四列、窄屏两列布局，不引入依赖，不重做详情页或整体视觉。
-- 生成产物写入 `web/_site/`。
+- 收录《人物小传》“正式角色小传”中的有名或有稳定称谓角色；不收录“仅在正文或现行设定中被提及的人物”中的辨名对象，不把无名群体拆成多个个体。
+- 不虚构未载外貌、性情、经历或结局；简介只使用现有人物小传和设定文档事实。
+- 保留人物分类筛选、独立详情页、已有画像和桌面四列/窄屏两列布局。
+- 缺少画像文件时使用 `assets/images/characters/placeholder.svg`，构建不得因缺图失败。
+- 生成产物写入 `web/_site/`；不引入新依赖。
 
 ## Review Focus
 
-- 筛选“全部”及各个现有分类后，只呈现匹配分组；空分类不应被凭空创建。
-- 卡片简介较长时能自然换行，不挤压或裁切肖像与标题。
-- 窄视口下仍为可读的两列，不产生横向溢出。
-- 每张人物卡片仍指向正确详情页，肖像替代文本仍对应人物。
+- 角色目录完整性：51 个正式角色条目均可在 `characters.json` 和画廊中找到；仅被提及人物没有被错误加入。
+- 缺图路径：无图角色显示占位并保留 `alt` 文本，构建和本地链接检查均通过。
+- 分类筛选：全部和五个分类按钮只显示匹配分组，空分类不生成。
+- 关联设定：每个角色的 `lore` 都能解析到已有世界设定页面，详情页链接有效。
+- 响应式布局：桌面四列、窄屏两列，长简介和长名称不造成横向溢出。
 
 ---
 
-### Task 1：生成分类分组画廊并复核
+### Task 1：修订人物目录与缺图数据模型
 
 **Files:**
-- Modify: `web/build.mjs`（画廊组装与人物卡片内容）
-- Modify: `web/app.js`（从隐藏单卡切换为隐藏分类组）
-- Modify: `web/style.css`（分组标题、简介与卡片排列）
-- Generated: `web/_site/`（由构建脚本重建）
+- Modify: `web/characters.json`
+- Create: `assets/images/characters/placeholder.svg`
 
 **Interfaces:**
-- 输入继续使用 `characters.json` 的 `id`、`name`、`subtitle`、`category`、`description`、`lore`。
-- 卡片继续链接 `characters/<id>.html`，分组通过 `data-character-group` 标记分类。
+- `characters.json` 每项继续提供 `id`、`name`、`subtitle`、`category`、`description`、`lore`；无 `image` 字段时由构建器按文件是否存在决定使用占位。
+- 占位文件为本地 SVG，文字明确显示“画像待补”，不依赖外部资源。
 
-- [ ] 在 `build.mjs` 中按筛选按钮既有顺序（仙门、冥界、科技纪元）生成非空分类组；卡片增加 `description` 文本，保留已有肖像、称号和详情链接。
-- [ ] 在 `app.js` 中让现有分类按钮筛选分组容器，并继续同步按钮选中态和 `aria-pressed`。
-- [ ] 在 `style.css` 中建立清晰的分组标题层级，统一肖像比例和网格间距，简介可换行；沿用桌面四列与移动两列设置。
-- [ ] 执行 `node web/build.mjs` 更新静态站点，并在浏览器中查看目录页桌面与窄屏：核对筛选、简介排版、肖像尺寸和详情链接。
+- [x] 将正式角色小传中尚未收录的角色补入 JSON，使用现有五类：仙门、天庭、冥界、科技纪元、旧界；集合性稳定称谓只保留一个群体条目。
+- [x] 为新增条目填写来自小传的简短事实简介，并将 `lore` 指向“人物小传”“七仙女传”或“世界树与科技纪元”等已有设定。
+- [x] 创建统一 SVG 占位，保证无原图角色仍有等比例、可读的肖像区域。
 
-## 实施说明
+### Task 2：让静态构建器支持占位与新增分类
 
-该变更只需一个小实现批次，筛选逻辑、生成结构与样式彼此配套，适合在当前会话中原生完成；无需拆给多个执行者。验收依据是设计稿和任务中的页面复核项。
+**Files:**
+- Modify: `web/build.mjs`
+- Modify: `web/app.js`
+- Modify: `web/style.css`
+- Generated: `web/_site/`
+
+**Interfaces:**
+- `characterCard(c, base, showDescription)` 保持现有调用形式，内部根据 `assets/images/characters/<id>.webp` 是否存在选择原图或 `placeholder.svg`。
+- 分类数组扩展为 `['仙门','天庭','冥界','科技纪元','旧界']`，只输出非空分组。
+
+- [x] 构建前读取角色图片目录；卡片和详情页对缺图角色使用占位并把替代文本写为“角色画像待补”。
+- [x] 复制占位文件到 `_site/images/characters/`，只对实际存在的角色原图执行复制。
+- [x] 保留现有筛选按钮逻辑和卡片详情链接，补齐新分类的样式间距与占位视觉。
+
+### Task 3：构建并执行项目复核
+
+**Files:**
+- Modify: `web/check.mjs`（如现有检查需要覆盖占位和分类）
+- Generated: `web/_site/`
+
+**Interfaces:**
+- `node web/build.mjs` 生成完整静态站点。
+- `node web/check.mjs` 检查所有生成页面的本地链接、分类组、简介和详情页。
+
+- [x] 构建并确认正式角色数量、分类数量和无图占位数量与 JSON 一致。
+- [x] 运行已有链接检查，确认详情页、世界设定链接、原图和占位文件都可访问。
+- [x] 检查画廊 HTML 中“全部”和五类筛选、占位标记、卡片简介与详情链接；记录未覆盖的视觉检查范围。
+
+## Completion Criteria
+
+- `characters.json` 覆盖正式角色小传的 51 个条目，排除仅被提及人物和无名群体拆分项。
+- 构建成功，所有新增角色均有可点击详情页；无图角色显示统一占位。
+- `node web/check.mjs` 通过，且变更回写 `MEMORY.md`。
