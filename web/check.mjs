@@ -22,4 +22,15 @@ async function check(dir) {
 }
 await check(out);
 if (!count) throw Error('没有生成页面');
+const gallery = await readFile(path.join(out,'characters.html'),'utf8');
+const characters = JSON.parse(await readFile(path.join(path.dirname(fileURLToPath(import.meta.url)),'characters.json'),'utf8'));
+for (const category of ['仙门','冥界','科技纪元']) {
+  const group = characters.filter(character => character.category === category);
+  if (group.length && !gallery.includes(`data-character-group="${category}"`)) throw Error(`人物画廊缺少分类组：${category}`);
+}
+for (const character of characters) {
+  if (!gallery.includes(`href="characters/${character.id}.html"`) || !gallery.includes(`<p>${character.description}</p>`)) throw Error(`人物画廊缺少简介或小传链接：${character.name}`);
+}
+const home = await readFile(path.join(out,'index.html'),'utf8');
+if (home.includes('<p>凤雏门下六弟子')) throw Error('首页精选人物卡片不应显示完整简介');
 console.log(`已检查 ${count} 个页面的本地链接`);

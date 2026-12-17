@@ -35,8 +35,8 @@
       b.classList.toggle('selected',b === button);
       b.setAttribute('aria-pressed',String(b === button));
     }
-    for (const card of document.querySelectorAll('[data-character]')) {
-      card.hidden = button.dataset.characterFilter !== '全部' && card.dataset.category !== button.dataset.characterFilter;
+    for (const group of document.querySelectorAll('[data-character-group]')) {
+      group.hidden = button.dataset.characterFilter !== '全部' && group.dataset.characterGroup !== button.dataset.characterFilter;
     }
   });
   let size = Math.min(26, Math.max(16, Number(get('size')) || 19));
