@@ -39,6 +39,22 @@
       group.hidden = button.dataset.characterFilter !== '全部' && group.dataset.characterGroup !== button.dataset.characterFilter;
     }
   });
+  const gallery = document.querySelector('.archive[data-gallery-size]');
+  const gallerySizeButtons = gallery ? [...gallery.querySelectorAll('button[data-gallery-size]')] : [];
+  function applyGallerySize(mode, persist = false) {
+    if (!['small','medium','large'].includes(mode)) return;
+    gallery.dataset.gallerySize = mode;
+    for (const button of gallerySizeButtons) {
+      const selected = button.dataset.gallerySize === mode;
+      button.classList.toggle('selected', selected);
+      button.setAttribute('aria-pressed', String(selected));
+    }
+    if (persist) set('gallerySize', mode);
+  }
+  if (gallery) {
+    applyGallerySize(get('gallerySize'));
+    for (const button of gallerySizeButtons) button.addEventListener('click', () => applyGallerySize(button.dataset.gallerySize, true));
+  }
   let size = Math.min(26, Math.max(16, Number(get('size')) || 19));
   const applySize = () => document.documentElement.style.setProperty('--reading-size', size + 'px');
   applySize();

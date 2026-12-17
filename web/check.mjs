@@ -35,6 +35,18 @@ for (const category of categories) {
 }
 if (characters.some(character => !categories.includes(character.category))) throw Error('人物目录含未定义分类');
 if (!gallery.includes('data-character-filter="全部"')) throw Error('人物画廊缺少全部筛选');
+if (!gallery.includes('<main class="content archive" data-gallery-size="medium">')) throw Error('人物画廊默认档位应为中图');
+const gallerySizes = [['small','小图'],['medium','中图'],['large','大图']];
+const sizeButtons = [...gallery.matchAll(/<button([^>]*)data-gallery-size="(small|medium|large)"([^>]*)>([^<]+)<\/button>/g)];
+if (sizeButtons.length !== gallerySizes.length) throw Error(`人物画廊应有小图、中图、大图三个切换按钮，当前 ${sizeButtons.length} 个`);
+for (const [mode,label] of gallerySizes) {
+  const button = sizeButtons.find(match => match[2] === mode);
+  if (!button || button[4] !== label) throw Error(`人物画廊缺少尺寸按钮：${label}`);
+  const selected = mode === 'medium';
+  const attributes = button[1] + button[3];
+  if ((attributes.match(/aria-pressed="true"/g)?.length || 0) !== Number(selected)) throw Error(`尺寸按钮按下状态不正确：${label}`);
+  if ((attributes.match(/class="[^"]*\bselected\b[^"]*"/g)?.length || 0) !== Number(selected)) throw Error(`尺寸按钮选中样式不正确：${label}`);
+}
 const missingPortraits = [];
 for (const character of characters) {
   if (!gallery.includes(`href="characters/${character.id}.html"`) || !gallery.includes(`<p>${character.description}</p>`)) throw Error(`人物画廊缺少简介或小传链接：${character.name}`);

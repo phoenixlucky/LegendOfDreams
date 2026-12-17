@@ -79,7 +79,14 @@ await save('index.html',page('东方奇幻长篇', '', 'home',home));
 const loreIndex = `<main class="content archive"><div class="kicker">WORLD ARCHIVE</div><h1>世界设定</h1><p class="intro">神系、地理与秘术，收录《梦神录》的世界设定。</p>${[...new Set(lore.map(l=>l.group))].map(g=>`<h2>${escape(g)}</h2><div class="world-grid">${lore.filter(l=>l.group===g).map(l=>`<a class="world-card" href="world/${l.id}.html"><small>${escape(g)}</small><strong>${escape(l.title)}</strong><b>查看设定 ${icon('arrow',15)}</b></a>`).join('')}</div>`).join('')}</main>`;
 await save('world.html',page('世界设定','','lore',loreIndex));
 const categories = ['仙门','天庭','冥界','科技纪元','旧界'];
-const gallery = `<main class="content archive"><div class="kicker">CHARACTER GALLERY</div><h1>人物画廊</h1><p class="intro">三界人物志，循着肖像走近《梦神录》中的人物。</p><div class="filters gallery-filters" role="group" aria-label="人物分类">${['全部',...categories].map((g,i)=>`<button class="${i===0?'selected':''}" data-character-filter="${g}" aria-pressed="${i===0}">${g}</button>`).join('')}</div>${categories.map(category=>{const group=characters.filter(c=>c.category===category);return group.length?`<section class="character-group" data-character-group="${escape(category)}"><h2>${escape(category)}<span>${group.length} 位</span></h2><div class="character-grid">${group.map(c=>characterCard(c,'',true)).join('')}</div></section>`:''}).join('')}</main>`;
+const gallerySizes = [['small','小图'],['medium','中图'],['large','大图']];
+const gallery = `<main class="content archive" data-gallery-size="medium">
+<div class="kicker">CHARACTER GALLERY</div><h1>人物画廊</h1><p class="intro">三界人物志，循着肖像走近《梦神录》中的人物。</p>
+<div class="gallery-controls">
+  <div class="filters gallery-filters" role="group" aria-label="人物分类">${['全部',...categories].map((g,i)=>`<button class="${i===0?'selected':''}" data-character-filter="${g}" aria-pressed="${i===0}">${g}</button>`).join('')}</div>
+  <div class="filters gallery-sizes" role="group" aria-labelledby="gallery-size-label"><span class="gallery-sizes-label" id="gallery-size-label">图片尺寸</span>${gallerySizes.map(([mode,label])=>`<button type="button" class="${mode==='medium'?'selected':''}" data-gallery-size="${mode}" aria-pressed="${mode==='medium'}">${label}</button>`).join('')}</div>
+</div>
+${categories.map(category=>{const group=characters.filter(c=>c.category===category);return group.length?`<section class="character-group" data-character-group="${escape(category)}"><h2>${escape(category)}<span>${group.length} 位</span></h2><div class="character-grid">${group.map(c=>characterCard(c,'',true)).join('')}</div></section>`:''}).join('')}</main>`;
 await save('characters.html',page('人物画廊','','characters',gallery));
 for (const c of characters) {
   const related = lore.find(l=>l.title===c.lore);

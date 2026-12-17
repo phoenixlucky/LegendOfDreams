@@ -25,4 +25,5 @@ npx --yes http-server web/_site
 
 - 人物以 `web/characters.json` 为唯一目录，收录范围是 `world/神系与人物/人物小传.md` 的正式角色；仅被提及的人物与无名群体不拆成独立卡片。
 - 有画像时放在 `assets/images/characters/<id>.webp`；未提供画像时构建自动回退到 `assets/images/characters/placeholder.svg` 并标注“画像待补”，无需复制占位文件或改模板。
+- 画廊提供小图、中图、大图三档（2026-12-17）：桌面 6/4/3 列、平板 5/4/2 列、手机 3/2/1 列，默认中图；选择存于本机 `mengshenlu:gallerySize`，不影响分类筛选、简介与占位。
 - 新增或替换画像后运行 `node web/build.mjs` 与 `node web/check.mjs`，前者重建 `web/_site/`，后者核对人物卡片、分类、画像回退和本地链接。
