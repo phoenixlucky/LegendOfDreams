@@ -56,6 +56,54 @@
     "lore": "人物小传"
   },
   {
+    "id": "zhang-yi",
+    "name": "张仪",
+    "subtitle": "长公主 · 掌天界仪典",
+    "category": "天庭",
+    "description": "七女之长，母亲仙逝后代行母职。仪容庄重，外严内慈，常着深青礼服主持天庭仪典。",
+    "lore": "七仙女传"
+  },
+  {
+    "id": "zhang-ying",
+    "name": "张瑛",
+    "subtitle": "二公主 · 掌瑶池花木",
+    "category": "天庭",
+    "description": "喜爱花木的二公主，常着素净窄袖长裙，腰间挂着花剪。",
+    "lore": "七仙女传"
+  },
+  {
+    "id": "zhang-qi",
+    "name": "张绮",
+    "subtitle": "三公主 · 掌云锦织造",
+    "category": "天庭",
+    "description": "专心于云锦织造的三公主，性情沉静，善于以双手织出天界锦缎。",
+    "lore": "七仙女传"
+  },
+  {
+    "id": "zhang-shao",
+    "name": "张韶",
+    "subtitle": "四公主 · 掌乐府音律",
+    "category": "天庭",
+    "description": "洒脱灵动的四公主，精于音律，常以红色发带随意束发。",
+    "lore": "七仙女传"
+  },
+  {
+    "id": "zhang-shu",
+    "name": "张书",
+    "subtitle": "五公主 · 掌天书典籍",
+    "category": "天庭",
+    "description": "文静聪慧的五公主，常与天书典籍相伴，细心整理天庭卷册。",
+    "lore": "七仙女传"
+  },
+  {
+    "id": "zhang-li",
+    "name": "张醴",
+    "subtitle": "六公主 · 掌百果仙酿",
+    "category": "天庭",
+    "description": "爽朗的六公主，掌管百果仙酿，珍视与六位姐妹之间的情谊。",
+    "lore": "七仙女传"
+  },
+  {
     "id": "wheland",
     "name": "韦兰",
     "subtitle": "托马斯·韦兰 · 工程师",
