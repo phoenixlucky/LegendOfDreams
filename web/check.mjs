@@ -64,4 +64,10 @@ for (const character of characters) {
 }
 const home = await readFile(path.join(out,'index.html'),'utf8');
 if (home.includes('<p>凤雏门下六弟子')) throw Error('首页精选人物卡片不应显示完整简介');
+if (!home.includes('<section class="hero hero-cloudscape">') || !home.includes('class="landscape"')) throw Error('首页缺少云海仙山主视觉');
+const styles = await readFile(path.join(out,'style.css'),'utf8');
+for (const marker of ['.hero-cloudscape', '.landscape-mist', '.landscape-stars', '@media(prefers-reduced-motion:reduce)', ':focus-visible', '.character-card:focus-visible', '.kicker{color:#80693b', '.reading-wrap .prose>.kicker{color:#80693b', 'body.night .reading-wrap .prose>.kicker{color:#dfca91', '.hero-cloudscape h1{letter-spacing:.09em', '.hero-cloudscape .hero-art figure{width:90px']) {
+  if (!styles.includes(marker)) throw Error(`全站样式缺少视觉或无障碍规则：${marker}`);
+}
+if (!styles.includes('max-width:calc(100% - 122px)') || !styles.includes('max-width:calc(100% - 102px)')) throw Error('窄屏首屏没有为人物插画与间距预留宽度');
 console.log(`已检查 ${count} 个页面的本地链接、${characters.length} 张人物卡片与 ${missingPortraits.length} 个画像占位`);
