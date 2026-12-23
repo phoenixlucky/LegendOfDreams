@@ -27,7 +27,7 @@ const siteRoot = path.dirname(here);
 const gallery = await readFile(path.join(out,'characters.html'),'utf8');
 const characters = JSON.parse(await readFile(path.join(here,'characters.json'),'utf8'));
 if (characters.length !== 60) throw Error(`正式角色目录应有 60 条，当前为 ${characters.length} 条`);
-const categories = ['仙门','天庭','冥界','科技纪元','旧界','神灵与化身'];
+const categories = ['神灵与化身','旧界','科技纪元','天庭','仙门','冥界'];
 for (const category of categories) {
   const group = characters.filter(character => character.category === category);
   if (group.length && !gallery.includes(`data-character-group="${category}"`)) throw Error(`人物画廊缺少分类组：${category}`);
