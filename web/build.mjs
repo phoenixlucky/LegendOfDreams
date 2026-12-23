@@ -85,12 +85,30 @@ for (const dir of ['', 'chapters','world','images/characters','characters']) awa
 await copyFile(path.join(characterImageDir,'placeholder.svg'),path.join(out,'images/characters/placeholder.svg'));
 const save = (f,s) => writeFile(path.join(out,f),s,'utf8');
 await save('index.html',page('东方奇幻长篇', '', 'home',home));
-const loreIndex = `<main class="content archive"><div class="kicker">WORLD ARCHIVE</div><h1>世界设定</h1><p class="intro">神系、地理与秘术，收录《梦神录》的世界设定。</p>${[...new Set(lore.map(l=>l.group))].map(g=>`<h2>${escape(g)}</h2><div class="world-grid">${lore.filter(l=>l.group===g).map(l=>`<a class="world-card" href="world/${l.id}.html"><small>${escape(g)}</small><strong>${escape(l.title)}</strong><b>查看设定 ${icon('arrow',15)}</b></a>`).join('')}</div>`).join('')}</main>`;
+const archiveBanner = (title, label, summary) => `
+  <header class="archive-banner">
+    <div class="banner-copy">
+      <div class="eyebrow">${label}</div>
+      <h1>${title}</h1>
+      <p>${summary}</p>
+    </div>
+  </header>`;
+const loreGroups = [...new Set(lore.map(l=>l.group))];
+const loreIndex = `<main class="content archive">
+  ${archiveBanner('世界设定','万界卷宗', '神系、地理与秘术，共收录 ' + lore.length + ' 篇设定。')}
+  ${loreGroups.map(group=>{
+    const entries = lore.filter(l=>l.group===group);
+    return `<section class="lore-group">
+      <h2>${escape(group)}</h2>
+      <div class="lore-list">${entries.map(l=>`<a href="world/${l.id}.html"><span>${l.id}</span>${escape(l.title)}${icon('arrow')}</a>`).join('')}</div>
+    </section>`;
+  }).join('')}
+</main>`;
 await save('world.html',page('世界设定','','lore',loreIndex));
 const categories = ['仙门','天庭','冥界','科技纪元','旧界'];
 const gallerySizes = [['small','小图'],['medium','中图'],['large','大图']];
 const gallery = `<main class="content archive" data-gallery-size="medium">
-<div class="kicker">CHARACTER GALLERY</div><h1>人物画廊</h1><p class="intro">三界人物志，循着肖像走近《梦神录》中的人物。</p>
+${archiveBanner("人物画廊","三界人物志","循着肖像，走近《梦神录》中的 " + characters.length + " 位人物。")}
 <div class="gallery-controls">
   <div class="filters gallery-filters" role="group" aria-label="人物分类">${['全部',...categories].map((g,i)=>`<button class="${i===0?'selected':''}" data-character-filter="${g}" aria-pressed="${i===0}">${g}</button>`).join('')}</div>
   <div class="filters gallery-sizes" role="group" aria-labelledby="gallery-size-label"><span class="gallery-sizes-label" id="gallery-size-label">图片尺寸</span>${gallerySizes.map(([mode,label])=>`<button type="button" class="${mode==='medium'?'selected':''}" data-gallery-size="${mode}" aria-pressed="${mode==='medium'}">${label}</button>`).join('')}</div>
@@ -103,7 +121,7 @@ for (const c of characters) {
    const hasPortrait = portraitIds.has(c.id);
    const image = hasPortrait ? `../images/characters/${c.id}.webp` : '../images/characters/placeholder.svg';
    const alt = hasPortrait ? `${c.name}角色肖像` : `${c.name}角色画像待补`;
-   const detail = `<main class="content character-detail"><a class="text-link" href="../characters.html">← 返回人物画廊</a><div class="character-profile"><figure><img src="${image}" alt="${escape(alt)}"></figure><div><div class="kicker">CHARACTER GALLERY · ${escape(c.category)}</div><h1>${escape(c.name)}</h1><p class="profile-subtitle">${escape(c.subtitle)}</p><p class="profile-description">${escape(c.description)}</p><a class="primary" href="../world/${related.id}.html">相关设定 · ${escape(related.title)} ${icon('arrow')}</a></div></div></main>`;
+   const detail = `<main class="content character-detail"><a class="text-link" href="../characters.html">← 返回人物画廊</a><div class="character-profile"><figure><img src="${image}" alt="${escape(alt)}"></figure><div class="profile-copy"><div class="eyebrow">人物志 · ${escape(c.category)}</div><h1>${escape(c.name)}</h1><p class="profile-subtitle">${escape(c.subtitle)}</p><p class="profile-description">${escape(c.description)}</p><a class="primary" href="../world/${related.id}.html">相关设定 · ${escape(related.title)} ${icon('arrow')}</a></div></div></main>`;
    await save(`characters/${c.id}.html`,page(c.name,'../','characters',detail));
    if (hasPortrait) await copyFile(path.join(characterImageDir,c.id+'.webp'),path.join(out,'images/characters',c.id+'.webp'));
 }
@@ -118,11 +136,11 @@ function markdown(raw) {
 }
 for (const c of chapters) {
   const prev = chapters[chapters.indexOf(c)-1], next = chapters[chapters.indexOf(c)+1];
-  const body = `<main class="reading-wrap"><div class="reading-top"><a href="../index.html#chapters">← 章节目录</a><div class="reading-tools"><button id="smaller" aria-label="缩小字号">A−</button><button id="larger" aria-label="增大字号">A+</button><button id="theme">夜间</button></div></div><article class="prose" data-reading="${c.n}"><div class="kicker">第${nums[c.n-1]}章 · CHAPTER ${pad(c.n)}</div><h1>${escape(c.title)}</h1><div class="rule">◆</div>${markdown(c.body)}</article><div class="chapter-nav">${prev?`<a href="${pad(prev.n)}.html">← 上一章</a>`:'<span></span>'}${next?`<a href="${pad(next.n)}.html">下一章 →</a>`:'<a href="../index.html#chapters">返回目录 →</a>'}</div></main>`;
+  const body = `<main class="reading-wrap"><div class="reading-top"><a href="../index.html#chapters">← 章节目录</a><div class="reading-tools"><button id="smaller" aria-label="缩小字号">A−</button><button id="larger" aria-label="增大字号">A+</button><button id="theme">夜间</button></div></div><article class="prose" data-reading="${c.n}"><div class="kicker eyebrow">第${nums[c.volume-1]}卷 · 第${nums[c.n-1]}章</div><h1>${escape(c.title)}</h1>${markdown(c.body)}</article><div class="chapter-nav">${prev?`<a href="${pad(prev.n)}.html">← 上一章</a>`:'<span></span>'}${next?`<a href="${pad(next.n)}.html">下一章 →</a>`:'<a href="../index.html#chapters">返回目录 →</a>'}</div></main>`;
   await save(`chapters/${pad(c.n)}.html`,page(c.title,'../','chapters',body));
 }
 for (const l of lore) {
-  const body = `<main class="reading-wrap"><div class="reading-top"><a href="../world.html">← 世界设定</a><div class="reading-tools"><button id="smaller" aria-label="缩小字号">A−</button><button id="larger" aria-label="增大字号">A+</button><button id="theme">夜间</button></div></div><article class="prose"><div class="kicker">${escape(l.group)}</div>${l.body.startsWith('# ')?'':`<h1>${escape(l.title)}</h1>`}${markdown(l.body)}</article><div class="chapter-nav"><a href="../world.html">返回设定索引</a></div></main>`;
+  const body = `<main class="reading-wrap"><div class="reading-top"><a href="../world.html">← 世界设定</a><div class="reading-tools"><button id="smaller" aria-label="缩小字号">A−</button><button id="larger" aria-label="增大字号">A+</button><button id="theme">夜间</button></div></div><article class="prose"><div class="kicker eyebrow">${escape(l.group)}</div>${l.body.startsWith('# ')?'':`<h1>${escape(l.title)}</h1>`}${markdown(l.body)}</article><div class="chapter-nav"><a href="../world.html">返回设定索引</a></div></main>`;
   await save(`world/${l.id}.html`,page(l.title,'../','lore',body));
 }
 for (const f of ['style.css','app.js','title.ttf','OFL.txt']) await copyFile(path.join(here,f),path.join(out,f));
