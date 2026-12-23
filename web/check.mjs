@@ -26,7 +26,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const siteRoot = path.dirname(here);
 const gallery = await readFile(path.join(out,'characters.html'),'utf8');
 const characters = JSON.parse(await readFile(path.join(here,'characters.json'),'utf8'));
-if (characters.length !== 63) throw Error(`正式角色目录应有 63 条，当前为 ${characters.length} 条`);
+if (characters.length !== 62) throw Error(`正式角色目录应有 62 条，当前为 ${characters.length} 条`);
 const categories = ['神灵与化身','旧界','科技纪元','天庭','仙门','冥界','魔界'];
 for (const category of categories) {
   const group = characters.filter(character => character.category === category);
