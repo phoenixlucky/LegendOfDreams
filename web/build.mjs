@@ -2,6 +2,7 @@ import { readFile, readdir, mkdir, writeFile, copyFile, rm } from 'node:fs/promi
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { marked } from 'marked';
+import { scenes, sceneIllustration } from './scenes.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.dirname(here);
@@ -57,7 +58,7 @@ const icon = (name, size=18) => {
   };
   return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${shapes[name]}</svg>`;
 };
-const header = (base, active) => `<header class="site-header"><div class="header-inner"><a class="brand" href="${base}index.html">${logo}<span><strong>梦神录</strong><small>LEGEND OF DREAMS</small></span></a><nav aria-label="主导航"><a class="${active==='home'?'active':''}" href="${base}index.html">首页</a><a class="${active==='chapters'?'active':''}" href="${base}index.html#chapters">章节目录</a><a class="${active==='characters'?'active':''}" href="${base}characters.html">人物画廊</a><a class="${active==='lore'?'active':''}" href="${base}world.html">世界设定</a></nav><a class="header-read" data-continue href="${base}chapters/01.html">${icon('book')}<span>继续阅读</span></a></div></header>`;
+const header = (base, active) => `<header class="site-header"><div class="header-inner"><a class="brand" href="${base}index.html">${logo}<span><strong>梦神录</strong><small>LEGEND OF DREAMS</small></span></a><nav aria-label="主导航"><a class="${active==='home'?'active':''}" href="${base}index.html">首页</a><a class="${active==='chapters'?'active':''}" href="${base}index.html#chapters">章节目录</a><a class="${active==='characters'?'active':''}" href="${base}characters.html">人物画廊</a><a class="${active==='lore'?'active':''}" href="${base}world.html">世界设定</a><a class="${active==='scenes'?'active':''}" href="${base}scenes.html">世界场景图</a></nav><a class="header-read" data-continue href="${base}chapters/01.html">${icon('book')}<span>继续阅读</span></a></div></header>`;
 const footer = base => `<footer><div><span>梦神录 · 东方奇幻长篇</span><a href="${base}index.html">返回首页 ↑</a></div></footer>`;
 const page = (title, base, active, content, extra='') => `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#193d3d"><title>${escape(title)} · 梦神录</title><link rel="stylesheet" href="${base}style.css"></head><body data-base="${base}">${header(base,active)}${content}${footer(base)}${extra}<script src="${base}app.js" defer></script></body></html>`;
 const chapterRows = chapters.map(c => `<a class="chapter-card" data-chapter data-volume="${c.volume}" data-search="${escape(c.title+' '+nums[c.n-1]+' '+c.n)}" href="chapters/${pad(c.n)}.html"><span class="chapter-num">${pad(c.n)}</span><span class="chapter-info"><small>第${nums[c.n-1]}章</small><strong>${escape(c.title)}</strong></span><span class="card-arrow">${icon('chevron',16)}</span></a>`).join('');
@@ -80,9 +81,9 @@ const home = `<main><section class="hero hero-cloudscape">
 </section>
 <section class="content" id="chapters"><div class="section-heading"><h2>章节目录</h2><span class="count">${chapters.length} 章 · 全三卷</span></div><div class="directory-tools"><div class="filters" role="group" aria-label="卷次筛选"><button class="selected" data-filter="all">全部章节</button><button data-filter="1">第一卷</button><button data-filter="2">第二卷</button><button data-filter="3">第三卷</button></div><label class="search">${icon('search',17)}<input id="search" type="search" placeholder="搜索章节标题" aria-label="搜索章节标题"></label></div><div class="chapter-grid">${chapterRows}</div><p id="empty" hidden>没有找到匹配的章节。</p></section>
 <section class="content world-section"><div class="section-heading"><div><div class="kicker">CHARACTER GALLERY</div><h2>人物画廊</h2></div><a class="text-link" href="characters.html">全部人物 ${icon('arrow',16)}</a></div><div class="character-grid">${['feng-ao','feng-jiu','feng-chu','zhang-yuhua'].map(id=>characterCard(characters.find(c=>c.id===id))).join('')}</div></section>
-<section class="content world-section"><div class="section-heading"><div><div class="kicker">WORLD ARCHIVE</div><h2>世界设定</h2></div><a class="text-link" href="world.html">全部设定 ${icon('arrow',16)}</a></div><div class="world-grid">${worldCards}</div></section></main>`;
+<section class="content world-section"><div class="section-heading"><div><div class="kicker">WORLD ARCHIVE</div><h2>世界设定</h2></div><a class="text-link" href="scenes.html">世界场景图 ${icon('arrow',16)}</a><a class="text-link" href="world.html">全部设定 ${icon('arrow',16)}</a></div><div class="world-grid">${worldCards}</div></section></main>`;
 await rm(out,{recursive:true,force:true});
-for (const dir of ['', 'chapters','world','images/characters','characters']) await mkdir(path.join(out,dir),{recursive:true});
+for (const dir of ['', 'chapters','world','images/characters','characters','images/scenes','scenes']) await mkdir(path.join(out,dir),{recursive:true});
 await copyFile(path.join(characterImageDir,'placeholder.svg'),path.join(out,'images/characters/placeholder.svg'));
 const save = (f,s) => writeFile(path.join(out,f),s,'utf8');
 await save('index.html',page('东方奇幻长篇', '', 'home',home));
@@ -106,6 +107,22 @@ const loreIndex = `<main class="content archive">
   }).join('')}
 </main>`;
 await save('world.html',page('世界设定','','lore',loreIndex));
+const sceneImage = scene => scene.image || scene.id + '.svg';
+const sceneCard = (scene, index) => `<a class="scene-card" data-scene-realm="${escape(scene.realm)}" href="scenes/${scene.id}.html"><div class="scene-thumb"><img src="images/scenes/${sceneImage(scene)}" alt="${escape(scene.name)}场景${scene.image?'原画':'示意图'}" loading="lazy"><span>${scene.image?'场景原画':'场景示意'}</span></div><div class="scene-caption"><small>${escape(scene.realm)} · ${escape(scene.place)}</small><h3>${escape(scene.name)}</h3><p>${escape(scene.description)}</p><b>查看场景 ${icon('arrow',16)}</b></div></a>`;
+const sceneIndex = `<main class="content archive scene-archive">${archiveBanner('世界场景图','WORLD SCENES','循着山川宫阙与万界奇景，探访梦神录中的故事发生地。')}
+<div class="scene-toolbar"><div class="filters" role="group" aria-label="场景区域">${['全部','天界','冥界','诸界'].map((r,i)=>`<button type="button" data-scene-filter="${r}" class="${i===0?'selected':''}" aria-pressed="${i===0}">${r}</button>`).join('')}</div><span class="scene-count" aria-live="polite">${scenes.length} 处场景</span></div>
+<div class="scene-grid">${scenes.map(sceneCard).join('')}</div></main>`;
+await save('scenes.html',page('世界场景图','','scenes',sceneIndex));
+for (const scene of scenes) {
+  const related = lore.find(l=>l.title===scene.lore);
+  if (!related) throw Error('场景关联设定不存在：'+scene.lore);
+  const detail = `<main class="content scene-detail"><a class="text-link" href="../scenes.html">← 返回世界场景图</a><figure><img src="../images/scenes/${sceneImage(scene)}" alt="${escape(scene.name)}场景${scene.image?'原画':'示意图'}"><figcaption>${scene.image?'场景原画':'场景示意图'} · 依据卷宗绘制</figcaption></figure><div class="scene-detail-copy"><div class="eyebrow">${escape(scene.realm)} · ${escape(scene.place)}</div><h1>${escape(scene.name)}</h1><p>${escape(scene.description)}</p><a class="text-link" href="../world/${related.id}.html">相关设定 · ${escape(related.title)} ${icon('arrow',16)}</a></div></main>`;
+  await save(`scenes/${scene.id}.html`,page(scene.name,'../','scenes',detail));
+  const target = path.join(out,'images/scenes',sceneImage(scene));
+  if (scene.image) await copyFile(path.join(root,'assets/images/scenes',scene.image),target);
+  else await writeFile(target,sceneIllustration(scene.id),'utf8');
+}
+
 const categories = ['神灵与化身','旧界','科技纪元','天庭','仙门','冥界','魔界'];
 const gallerySizes = [['small','小图'],['medium','中图'],['large','大图']];
 const gallery = `<main class="content archive" data-gallery-size="medium">

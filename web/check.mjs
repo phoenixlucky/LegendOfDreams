@@ -101,3 +101,13 @@ for (const marker of ['.hero-cloudscape', '.landscape', 'font-display:swap', '@m
 if (!home.includes('src="images/cloudscape.webp"') || !home.includes('fetchpriority="high"')) throw Error('首页山水长卷加载配置缺失');
 await access(path.join(out,'title.ttf'));
 console.log(`已检查 ${count} 个页面的本地链接、${characters.length} 张人物卡片与 ${missingPortraits.length} 个画像占位`);
+
+const { scenes } = await import('./scenes.mjs');
+const scenePage = await readFile(path.join(out,'scenes.html'),'utf8');
+if (new Set(scenes.map(s=>s.id)).size !== scenes.length) throw Error('场景编号重复');
+for (const scene of scenes) {
+  if (!scenePage.includes('href="scenes/'+scene.id+'.html"') ||
+      !scenePage.includes('data-scene-realm="'+scene.realm+'"')) throw Error('场景画廊缺少：'+scene.name);
+  const detail = await readFile(path.join(out,'scenes',scene.id+'.html'),'utf8');
+  if (!detail.includes(scene.name) || !detail.includes('../world/')) throw Error('场景详情缺少设定链接：'+scene.name);
+}

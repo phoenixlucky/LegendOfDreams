@@ -426,3 +426,27 @@ body.night .profile-copy .primary{background:#d8be88;color:#193b3b}
 .profile-facts dd{margin:0;font:16px/1.8 var(--serif);color:#354f49}
 body.night .profile-facts dt{color:#dfca91}
 body.night .profile-facts dd{color:#e2e7d9}
+
+/* 世界场景图 */
+.scene-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-block:26px 20px}
+.scene-count,.scene-caption small{color:var(--muted);font-size:13px}
+.scene-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-bottom:52px}
+.scene-card{display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--line);border-radius:7px;background:var(--surface);transition:transform .18s,border-color .18s}
+.scene-card:hover,.scene-card:focus-visible{transform:translateY(-3px);border-color:var(--gold)}
+.scene-thumb{position:relative;aspect-ratio:16/9;overflow:hidden;background:#c9d6c9}
+.scene-thumb img{width:100%;height:100%;display:block;object-fit:cover}
+.scene-thumb span{position:absolute;bottom:9px;right:9px;background:#193b3bcc;color:#fff8e8;padding:4px 8px;border-radius:3px;font-size:11px}
+.scene-caption{padding:17px 19px 19px;display:flex;flex-direction:column;flex:1;gap:5px}
+.scene-caption h3{font:600 25px/1.4 var(--serif);margin:0}
+.scene-caption p,.scene-detail-copy p{font:15px/1.8 var(--serif);color:var(--muted);margin:0 0 8px}
+.scene-caption b{display:flex;align-items:center;gap:6px;margin-top:auto;color:var(--jade);font-size:13px}
+.scene-detail{padding-top:24px;padding-bottom:60px;max-width:1050px}
+.scene-detail figure{margin:20px 0 24px}
+.scene-detail figure img{display:block;width:100%;max-height:65vh;object-fit:contain;background:#213b37;border-radius:6px}
+.scene-detail figcaption{font-size:12px;color:var(--muted);margin-top:8px}
+.scene-detail-copy h1{font:400 clamp(42px,6vw,72px)/1.2 var(--brush);margin:10px 0}
+.scene-detail-copy p{font-size:18px;margin:12px 0 20px}
+body.night .scene-caption b{color:#dfca91}
+@media(max-width:950px){.scene-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.scene-grid{grid-template-columns:1fr;gap:14px}.scene-toolbar{align-items:flex-start;flex-direction:column}.scene-caption{padding:14px}.scene-toolbar .filters{flex-wrap:wrap}}
+@media(max-width:760px){.site-header nav{gap:clamp(5px,2vw,16px)}.site-header nav a{white-space:nowrap;font-size:clamp(12px,3.3vw,14px)}}

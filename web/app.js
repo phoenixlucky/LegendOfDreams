@@ -68,4 +68,21 @@
   }
   applyTheme();
   theme?.addEventListener('click', () => { set('night',get('night') !== 'true'); applyTheme(); });
+
+  const sceneFilters = [...document.querySelectorAll('[data-scene-filter]')];
+  for (const button of sceneFilters) button.addEventListener('click', () => {
+    for (const b of sceneFilters) {
+      b.classList.toggle('selected', b === button);
+      b.setAttribute('aria-pressed', String(b === button));
+    }
+    let count = 0;
+    for (const card of document.querySelectorAll('[data-scene-realm]')) {
+      const visible = button.dataset.sceneFilter === '全部' || card.dataset.sceneRealm === button.dataset.sceneFilter;
+      card.hidden = !visible;
+      if (visible) count++;
+    }
+    const label = document.querySelector('.scene-count');
+    if (label) label.textContent = count + ' 处场景';
+  });
+
 })();
