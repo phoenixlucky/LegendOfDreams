@@ -34,6 +34,10 @@ for (const category of categories) {
   if (!gallery.includes(`data-character-filter="${category}"`)) throw Error(`人物画廊缺少分类筛选：${category}`);
 }
 if (characters.some(character => !categories.includes(character.category))) throw Error('人物目录含未定义分类');
+const creatorPosition = gallery.indexOf('href="characters/creator-origin.html"');
+for (const id of ['yu-hua','deity-earth','deity-water','deity-wind','deity-fire','deity-thought','deity-war','deity-love','deity-fate']) {
+  if (creatorPosition < 0 || gallery.indexOf(`href="characters/${id}.html"`) <= creatorPosition) throw Error('创世元灵应排在创世九灵之前');
+}
 if (!gallery.includes('data-character-filter="全部"')) throw Error('人物画廊缺少全部筛选');
 if (!gallery.includes('<main class="content archive" data-gallery-size="medium">')) throw Error('人物画廊默认档位应为中图');
 const gallerySizes = [['small','小图'],['medium','中图'],['large','大图']];
