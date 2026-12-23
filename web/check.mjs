@@ -36,6 +36,8 @@ for (const category of categories) {
 if (characters.some(character => !categories.includes(character.category))) throw Error('人物目录含未定义分类');
 const creatorPosition = gallery.indexOf('href="characters/creator-origin.html"');
 const lightPosition = gallery.indexOf('href="characters/yu-hua.html"');
+const namelessPosition = gallery.indexOf('href="characters/nameless-one.html"');
+if (characters.find(c=>c.id==='nameless-one')?.category !== '神灵与化身' || namelessPosition <= creatorPosition || namelessPosition >= gallery.indexOf('href="characters/otto.html"')) throw Error('门内无名者应列于创世元灵之后、奥托之前');
 for (const id of ['otto','ao-antok']) {
   const position = gallery.indexOf(`href="characters/${id}.html"`);
   if (characters.find(c=>c.id===id)?.category !== '神灵与化身' || position <= creatorPosition || position >= lightPosition) throw Error('奥托与奥安托克应在神灵与化身前列');
