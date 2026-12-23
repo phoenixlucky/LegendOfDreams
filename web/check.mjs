@@ -34,6 +34,15 @@ for (const category of categories) {
   if (!gallery.includes(`data-character-filter="${category}"`)) throw Error(`人物画廊缺少分类筛选：${category}`);
 }
 if (characters.some(character => !categories.includes(character.category))) throw Error('人物目录含未定义分类');
+const sectOrder = ['feng-chu','zhang-yuhua','feng-you','feng-si-guan','feng-sui','feng-ying','feng-wu','feng-ao','feng-fei','feng-si','feng-jiu'];
+const sectCards = characters.filter(c=>c.category==='仙门').map(c=>c.id);
+if (sectCards.join(',') !== sectOrder.join(',')) throw Error('仙门人物未按师承与师门排行排列');
+let previousSectPosition = -1;
+for (const id of sectOrder) {
+  const position = gallery.indexOf(`href="characters/${id}.html"`);
+  if (position <= previousSectPosition) throw Error('仙门画廊顺序错误');
+  previousSectPosition = position;
+}
 const creatorPosition = gallery.indexOf('href="characters/creator-origin.html"');
 const lightPosition = gallery.indexOf('href="characters/yu-hua.html"');
 const namelessPosition = gallery.indexOf('href="characters/nameless-one.html"');
