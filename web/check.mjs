@@ -59,6 +59,12 @@ for (const character of characters) {
   if (hasPortrait && !card.includes(`alt="${character.name}角色肖像"`)) throw Error(`人物卡片原图替代文本不正确：${character.name}`);
   if (!hasPortrait && !card.includes(`alt="${character.name}角色画像待补"`)) throw Error(`人物卡片占位替代文本不正确：${character.name}`);
   const detail = await readFile(path.join(out,'characters',`${character.id}.html`),'utf8');
+  if (!detail.includes('class="profile-facts"')) throw Error(`人物详情缺少档案：${character.name}`);
+  for (const field of ['traits','relationships','journey']) {
+    if (typeof character[field] !== 'string' || !character[field].trim()) throw Error(`人物档案缺少 ${field}：${character.name}`);
+    const escaped = character[field].replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;");
+    if (!detail.includes(escaped)) throw Error(`人物档案未生成 ${field}：${character.name}`);
+  }
   const detailImage = `../${source}`;
   if (!detail.includes(`<img src="${detailImage}" alt="${hasPortrait ? `${character.name}角色肖像` : `${character.name}角色画像待补`}">`)) throw Error(`人物详情页肖像未正确生成：${character.name}`);
 }

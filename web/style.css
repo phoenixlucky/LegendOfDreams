@@ -420,3 +420,9 @@ body.night .profile-copy .primary{background:#d8be88;color:#193b3b}
  .prose>h1:after{margin-top:16px}
  .prose blockquote{padding:10px 12px}
 }
+.profile-facts{margin:0 0 28px;text-align:left}
+.profile-facts>div{padding:14px 0;border-top:1px solid #bb995e65}
+.profile-facts dt{font:600 16px/1.5 var(--serif);color:#805a30;margin-bottom:5px}
+.profile-facts dd{margin:0;font:16px/1.8 var(--serif);color:#354f49}
+body.night .profile-facts dt{color:#dfca91}
+body.night .profile-facts dd{color:#e2e7d9}

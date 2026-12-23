@@ -121,7 +121,9 @@ for (const c of characters) {
    const hasPortrait = portraitIds.has(c.id);
    const image = hasPortrait ? `../images/characters/${c.id}.webp` : '../images/characters/placeholder.svg';
    const alt = hasPortrait ? `${c.name}角色肖像` : `${c.name}角色画像待补`;
-   const detail = `<main class="content character-detail"><a class="text-link" href="../characters.html">← 返回人物画廊</a><div class="character-profile"><figure><img src="${image}" alt="${escape(alt)}"></figure><div class="profile-copy"><div class="eyebrow">人物志 · ${escape(c.category)}</div><h1>${escape(c.name)}</h1><p class="profile-subtitle">${escape(c.subtitle)}</p><p class="profile-description">${escape(c.description)}</p><a class="primary" href="../world/${related.id}.html">相关设定 · ${escape(related.title)} ${icon('arrow')}</a></div></div></main>`;
+   const sections = [['性情与辨识', c.traits], ['身份与关系', c.relationships], ['经历与现状', c.journey]];
+   if (sections.some(([, value]) => typeof value !== 'string' || !value.trim())) throw Error('人物档案不完整：'+c.id);
+   const detail = `<main class="content character-detail"><a class="text-link" href="../characters.html">← 返回人物画廊</a><div class="character-profile"><figure><img src="${image}" alt="${escape(alt)}"></figure><div class="profile-copy"><div class="eyebrow">人物志 · ${escape(c.category)}</div><h1>${escape(c.name)}</h1><p class="profile-subtitle">${escape(c.subtitle)}</p><p class="profile-description">${escape(c.description)}</p><dl class="profile-facts">${sections.map(([label, value])=>`<div><dt>${label}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl><a class="primary" href="../world/${related.id}.html">相关设定 · ${escape(related.title)} ${icon('arrow')}</a></div></div></main>`;
    await save(`characters/${c.id}.html`,page(c.name,'../','characters',detail));
    if (hasPortrait) await copyFile(path.join(characterImageDir,c.id+'.webp'),path.join(out,'images/characters',c.id+'.webp'));
 }
