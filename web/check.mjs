@@ -35,6 +35,11 @@ for (const category of categories) {
 }
 if (characters.some(character => !categories.includes(character.category))) throw Error('人物目录含未定义分类');
 const creatorPosition = gallery.indexOf('href="characters/creator-origin.html"');
+const lightPosition = gallery.indexOf('href="characters/yu-hua.html"');
+for (const id of ['otto','ao-antok']) {
+  const position = gallery.indexOf(`href="characters/${id}.html"`);
+  if (characters.find(c=>c.id===id)?.category !== '神灵与化身' || position <= creatorPosition || position >= lightPosition) throw Error('奥托与奥安托克应在神灵与化身前列');
+}
 for (const id of ['yu-hua','deity-earth','deity-water','deity-wind','deity-fire','deity-thought','deity-war','deity-love','deity-fate']) {
   if (creatorPosition < 0 || gallery.indexOf(`href="characters/${id}.html"`) <= creatorPosition) throw Error('创世元灵应排在创世九灵之前');
 }
