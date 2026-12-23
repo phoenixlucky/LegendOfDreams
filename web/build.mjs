@@ -105,7 +105,7 @@ const loreIndex = `<main class="content archive">
   }).join('')}
 </main>`;
 await save('world.html',page('世界设定','','lore',loreIndex));
-const categories = ['神灵与化身','旧界','科技纪元','天庭','仙门','冥界'];
+const categories = ['神灵与化身','旧界','科技纪元','天庭','仙门','冥界','魔界'];
 const gallerySizes = [['small','小图'],['medium','中图'],['large','大图']];
 const gallery = `<main class="content archive" data-gallery-size="medium">
 ${archiveBanner("人物画廊","三界人物志","循着肖像，走近《梦神录》中的 " + characters.length + " 位人物。")}
