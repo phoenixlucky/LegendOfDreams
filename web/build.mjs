@@ -41,6 +41,7 @@ lore.sort((a,b) => (a.group === '世界总纲' ? -1 : b.group === '世界总纲'
 lore.forEach((l,i) => l.id = String(i+1).padStart(2,'0'));
 const pad = n => String(n).padStart(2,'0');
 const characters = JSON.parse(await readFile(path.join(here,'characters.json'),'utf8'));
+const supplements = JSON.parse(await readFile(path.join(here,'profile-supplements.json'),'utf8'));
 const characterImageDir = path.join(root,'assets/images/characters');
 const portraitIds = new Set((await readdir(characterImageDir)).filter(file => file.endsWith('.webp')).map(file => file.slice(0,-5)));
 const logo = '<svg class="seal" width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="none" stroke="currentColor"/><circle cx="30" cy="13" r="4" fill="#bd5e37"/><path fill="currentColor" d="M3 30 13 18l3 3L22 9l9 17 5-6 9 10-9-6-5 9-9-17-8 15 2-7-3-2zM6 34q9-3 18 0t18 0q-8 5-18 2T6 34m7 5q4-2 10 0t12 0q-6 4-12 2z"/></svg>';
@@ -121,7 +122,7 @@ for (const c of characters) {
    const hasPortrait = portraitIds.has(c.id);
    const image = hasPortrait ? `../images/characters/${c.id}.webp` : '../images/characters/placeholder.svg';
    const alt = hasPortrait ? `${c.name}角色肖像` : `${c.name}角色画像待补`;
-   const sections = [['性情与辨识', c.traits], ['身份与关系', c.relationships], ['经历与现状', c.journey]];
+   const sections = [['性情与辨识', c.traits], ['身份与关系', c.relationships], ['经历与现状', c.journey], ['人物补设', supplements[c.id]]];
    if (sections.some(([, value]) => typeof value !== 'string' || !value.trim())) throw Error('人物档案不完整：'+c.id);
    const detail = `<main class="content character-detail"><a class="text-link" href="../characters.html">← 返回人物画廊</a><div class="character-profile"><figure><img src="${image}" alt="${escape(alt)}"></figure><div class="profile-copy"><div class="eyebrow">人物志 · ${escape(c.category)}</div><h1>${escape(c.name)}</h1><p class="profile-subtitle">${escape(c.subtitle)}</p><p class="profile-description">${escape(c.description)}</p><dl class="profile-facts">${sections.map(([label, value])=>`<div><dt>${label}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl><a class="primary" href="../world/${related.id}.html">相关设定 · ${escape(related.title)} ${icon('arrow')}</a></div></div></main>`;
    await save(`characters/${c.id}.html`,page(c.name,'../','characters',detail));

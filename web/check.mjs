@@ -26,6 +26,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const siteRoot = path.dirname(here);
 const gallery = await readFile(path.join(out,'characters.html'),'utf8');
 const characters = JSON.parse(await readFile(path.join(here,'characters.json'),'utf8'));
+const supplements = JSON.parse(await readFile(path.join(here,'profile-supplements.json'),'utf8'));
 if (characters.length !== 64) throw Error(`正式角色目录应有 64 条，当前为 ${characters.length} 条`);
 const categories = ['神灵与化身','旧界','科技纪元','天庭','仙门','冥界','魔界'];
 for (const category of categories) {
@@ -69,6 +70,7 @@ for (const [mode,label] of gallerySizes) {
 }
 const missingPortraits = [];
 for (const character of characters) {
+  if (typeof supplements[character.id] !== 'string' || !supplements[character.id].trim()) throw Error(`人物缺少补设：${character.name}`);
   if (!gallery.includes(`href="characters/${character.id}.html"`) || !gallery.includes(`<p>${character.description}</p>`)) throw Error(`人物画廊缺少简介或小传链接：${character.name}`);
   let hasPortrait = true;
   try { await access(path.join(siteRoot,'assets/images/characters',`${character.id}.webp`)); }
@@ -79,6 +81,7 @@ for (const character of characters) {
   if (hasPortrait && !card.includes(`alt="${character.name}角色肖像"`)) throw Error(`人物卡片原图替代文本不正确：${character.name}`);
   if (!hasPortrait && !card.includes(`alt="${character.name}角色画像待补"`)) throw Error(`人物卡片占位替代文本不正确：${character.name}`);
   const detail = await readFile(path.join(out,'characters',`${character.id}.html`),'utf8');
+  if (!detail.includes('人物补设')) throw Error(`人物详情缺少补设：${character.name}`);
   if (!detail.includes('class="profile-facts"')) throw Error(`人物详情缺少档案：${character.name}`);
   for (const field of ['traits','relationships','journey']) {
     if (typeof character[field] !== 'string' || !character[field].trim()) throw Error(`人物档案缺少 ${field}：${character.name}`);
