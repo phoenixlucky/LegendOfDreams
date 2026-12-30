@@ -50,24 +50,53 @@
   const cards = [...document.querySelectorAll('[data-chapter]')];
   const search = document.querySelector('#search');
   const filters = [...document.querySelectorAll('[data-filter]')];
-  let volume = 'all';
-  function filter() {
-    const query = (search?.value || '').trim().toLowerCase();
-    let visible = 0;
-    for (const card of cards) {
-      const show = (volume === 'all' || card.dataset.volume === volume) && card.dataset.search.toLowerCase().includes(query);
-      card.hidden = !show;
-      if (show) visible++;
+  if (search) {
+    const count = document.querySelector('#chapters .count');
+    const total = count.textContent;
+    const key = 'mengshenlu:directory';
+    let volume = 'all';
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(key));
+      if (filters.some(b => b.dataset.filter === saved?.volume)) volume = saved.volume;
+      if (typeof saved?.query === 'string') search.value = saved.query;
+    } catch {}
+
+    function filter() {
+      const query = search.value.normalize('NFKC').trim().toLowerCase();
+      const terms = query.split(/\s+/).map(term => {
+        const number = term.match(/^第?(\d{1,2}|[一二三四五六七八九十]+)章?$/)?.[1];
+        if (number) return data => data.numeral === number || Number(data.number) === Number(number);
+        return data => data.search.toLowerCase().includes(term);
+      });
+      let visible = 0;
+      for (const card of cards) {
+        const show = (volume === 'all' || card.dataset.volume === volume) &&
+          terms.every(matches => matches(card.dataset));
+        card.hidden = !show;
+        if (show) visible++;
+      }
+      for (const button of filters) {
+        const selected = button.dataset.filter === volume;
+        button.classList.toggle('selected', selected);
+        button.setAttribute('aria-pressed', String(selected));
+      }
+      count.textContent = query || volume !== 'all' ? '找到 ' + visible + ' 章' : total;
+      document.querySelector('#empty').hidden = visible > 0;
+      try { sessionStorage.setItem(key, JSON.stringify({ volume, query: search.value })); } catch {}
     }
-    const empty = document.querySelector('#empty');
-    if (empty) empty.hidden = visible > 0;
-  }
-  for (const button of filters) button.addEventListener('click', () => {
-    volume = button.dataset.filter;
-    for (const b of filters) { b.classList.toggle('selected', b === button); b.setAttribute('aria-pressed', String(b === button)); }
+    for (const button of filters) button.addEventListener('click', () => {
+      volume = button.dataset.filter;
+      filter();
+    });
+    document.querySelector('#reset-search').addEventListener('click', () => {
+      volume = 'all';
+      search.value = '';
+      filter();
+      search.focus();
+    });
+    search.addEventListener('input', filter);
     filter();
-  });
-  search?.addEventListener('input', filter);
+  }
   const characterFilters = [...document.querySelectorAll('[data-character-filter]')];
   for (const button of characterFilters) button.addEventListener('click', () => {
     for (const b of characterFilters) {

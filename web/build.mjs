@@ -62,7 +62,13 @@ const icon = (name, size=18) => {
 const header = (base, active) => `<header class="site-header"><div class="header-inner"><a class="brand" href="${base}index.html">${logo}<span><strong>梦神录</strong><small>LEGEND OF DREAMS</small></span></a><nav aria-label="主导航"><a class="${active==='home'?'active':''}" href="${base}index.html">首页</a><a class="${active==='chapters'?'active':''}" href="${base}index.html#chapters">章节目录</a><a class="${active==='characters'?'active':''}" href="${base}characters.html">人物画廊</a><a class="${active==='lore'?'active':''}" href="${base}world.html">世界设定</a><a class="${active==='scenes'?'active':''}" href="${base}scenes.html">世界场景图</a></nav><a class="header-read" data-continue data-count="${chapters.length}" href="${base}chapters/01.html">${icon('book')}<span>继续阅读</span></a></div></header>`;
 const footer = base => `<footer><div><span>梦神录 · 东方奇幻长篇</span><a href="${base}index.html">返回首页 ↑</a></div></footer>`;
 const page = (title, base, active, content, extra='') => `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#193d3d"><title>${escape(title)} · 梦神录</title><link rel="stylesheet" href="${base}style.css"></head><body data-base="${base}">${header(base,active)}${content}${footer(base)}${extra}<script src="${base}app.js" defer></script></body></html>`;
-const chapterRows = chapters.map(c => `<a class="chapter-card" data-chapter data-volume="${c.volume}" data-search="${escape(c.title+' '+nums[c.n-1]+' '+c.n)}" href="chapters/${pad(c.n)}.html"><span class="chapter-num">${pad(c.n)}</span><span class="chapter-info"><small>第${nums[c.n-1]}章</small><strong>${escape(c.title)}</strong></span><span class="card-arrow">${icon('chevron',16)}</span></a>`).join('');
+const synopsis = await readFile(path.join(root, '目录与梗概.md'), 'utf8');
+const summaries = new Map([...synopsis.matchAll(/^(\d+)\. \*\*[^\n]+?\*\*(.+)$/gm)]
+  .map(([, number, text]) => [Number(number), text.trim()]));
+for (const c of chapters) {
+  if (!summaries.get(c.n)) throw Error('缺少用于目录搜索的分章梗概，章号 ' + c.n);
+}
+const chapterRows = chapters.map(c => `<a class="chapter-card" data-chapter data-volume="${c.volume}" data-number="${c.n}" data-numeral="${nums[c.n-1]}" data-search="${escape(c.title+' '+summaries.get(c.n))}" href="chapters/${pad(c.n)}.html"><span class="chapter-num">${pad(c.n)}</span><span class="chapter-info"><small>第${nums[c.n-1]}章</small><strong>${escape(c.title)}</strong></span><span class="card-arrow">${icon('chevron',16)}</span></a>`).join('');
 const worldCards = lore.filter(l => l.group === '世界总纲' || ['创世神系谱','混元杀神领域与禁术','世界树与科技纪元'].includes(l.title)).map(l => `<a class="world-card" href="world/${l.id}.html"><span>${icon('tree',22)}</span><small>${escape(l.group)}</small><strong>${escape(l.title)}</strong><b>查看设定 ${icon('arrow',15)}</b></a>`).join('');
 const characterCard = (c,base='',showDescription=false) => {
   const hasPortrait = portraitIds.has(c.id);
@@ -80,7 +86,7 @@ const home = `<main><section class="hero hero-cloudscape">
     <div class="hero-actions"><a class="primary" href="chapters/01.html">${icon('book',20)} 开始阅读 ${icon('arrow')}</a><a class="secondary" href="#chapters">${icon('list')} 浏览目录</a></div>
   </div>
 </section>
-<section class="content" id="chapters"><div class="section-heading"><h2>章节目录</h2><span class="count">${chapters.length} 章 · 全三卷</span></div><div class="directory-tools"><div class="filters" role="group" aria-label="卷次筛选"><button class="selected" data-filter="all">全部章节</button><button data-filter="1">第一卷</button><button data-filter="2">第二卷</button><button data-filter="3">第三卷</button></div><label class="search">${icon('search',17)}<input id="search" type="search" placeholder="搜索章节标题" aria-label="搜索章节标题"></label></div><div class="chapter-grid">${chapterRows}</div><p id="empty" hidden>没有找到匹配的章节。</p></section>
+<section class="content" id="chapters"><div class="section-heading"><h2>章节目录</h2><span class="count" role="status">${chapters.length} 章 · 全三卷</span></div><div class="directory-tools"><div class="filters" role="group" aria-label="卷次筛选"><button class="selected" data-filter="all">全部章节</button><button data-filter="1">第一卷</button><button data-filter="2">第二卷</button><button data-filter="3">第三卷</button></div><label class="search">${icon('search',17)}<input id="search" type="search" placeholder="搜章号、章题、人物或情节" aria-label="搜章号、章题、人物或情节"></label></div><div class="chapter-grid">${chapterRows}</div><p id="empty" hidden>没有找到匹配的章节。<button type="button" id="reset-search">清除筛选</button></p></section>
 <section class="content world-section"><div class="section-heading"><div><div class="kicker">CHARACTER GALLERY</div><h2>人物画廊</h2></div><a class="text-link" href="characters.html">全部人物 ${icon('arrow',16)}</a></div><div class="character-grid">${['feng-ao','feng-jiu','feng-chu','zhang-yuhua'].map(id=>characterCard(characters.find(c=>c.id===id))).join('')}</div></section>
 <section class="content world-section"><div class="section-heading"><div><div class="kicker">WORLD ARCHIVE</div><h2>世界设定</h2></div><a class="text-link" href="scenes.html">世界场景图 ${icon('arrow',16)}</a><a class="text-link" href="world.html">全部设定 ${icon('arrow',16)}</a></div><div class="world-grid">${worldCards}</div></section></main>`;
 await rm(out,{recursive:true,force:true});
@@ -155,10 +161,6 @@ function markdown(raw) {
     return target ? `<a href="../world/${target.id}.html">${label}</a>` : label;
   });
 }
-const synopsis = await readFile(path.join(root, '目录与梗概.md'), 'utf8');
-const summaries = new Map([...synopsis.matchAll(/^(\d+)\. \*\*[^\n]+?\*\*(.+)$/gm)]
-  .map(([, number, text]) => [Number(number), text.trim()]));
-
 // 用段落内容定位，前文增删后仍能回到原段。重复段落按出现顺序区分。
 function anchorParagraphs(html) {
   const counts = new Map();

@@ -93,11 +93,18 @@ for (const character of characters) {
 }
 const home = await readFile(path.join(out,'index.html'),'utf8');
 const synopsis = await readFile(path.join(siteRoot,'目录与梗概.md'),'utf8');
+const entries = [...synopsis.matchAll(/^(\d+)\. \*\*[^\n]+?\*\*(.+)$/gm)];
+if (entries.length !== 30) throw Error('目录搜索需要三十篇分章梗概');
 const titles = [...synopsis.matchAll(/^\|[^|]+\|\s*(\d+)\s*\|\s*([^|]+?)\s*\|/gm)];
 if (titles.length !== 30) throw Error('总章目应列出三十章');
 for (const [i, [, number, title]] of titles.entries()) {
   if (+number !== i + 1) throw Error('总章目章号不连续：' + number);
   const url = 'chapters/' + number.padStart(2,'0') + '.html';
+  const [, section, summary] = entries[i];
+  const indexed = (title + ' ' + summary.trim()).replaceAll('&','&amp;').replaceAll('<','&lt;')
+    .replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;");
+  if (+section !== i + 1 || !home.includes('data-search="' + indexed + '" href="' + url + '"'))
+    throw Error('章题或梗概与目录搜索索引不符 ' + url);
   const chapter = await readFile(path.join(out,url),'utf8');
   const article = chapter.split('<article')[1]?.split('</article>')[0] ?? '';
   const parts = article.split('<details class="chapter-notes"><summary>本章记</summary>');
