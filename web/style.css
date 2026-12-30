@@ -45,7 +45,7 @@ h2{font:700 33px/1.25 var(--serif);letter-spacing:.06em;margin:5px 0 0}
 .world-section{border-top:1px solid var(--line)}
 .world-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .world-card{background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:18px;display:flex;flex-direction:column;gap:8px;transition:border-color .16s,transform .16s}
-.world-card>span{color:var(--jade)}
+
 .world-card strong{font:600 19px/1.4 var(--serif)}
 .world-card b,.text-link{display:flex;align-items:center;gap:5px;color:var(--jade);font-size:13px;font-weight:600}
 .world-card b{margin-top:auto;padding-top:5px}
@@ -171,7 +171,7 @@ body{background:radial-gradient(ellipse at 50% 0%,#fbfcf7 0,#f1f4ec 68%);color:v
 .world-section{border-top-color:#d3dfd3}
 .world-grid{gap:14px}
 .world-card{min-height:180px;border-color:#d7e1d7;border-radius:15px;background:linear-gradient(150deg,#fbfcf6,#edf3e9);box-shadow:0 7px 22px #274b3b08;transition:border-color .18s,transform .18s,box-shadow .18s}
-.world-card>span{width:42px;height:42px;display:grid;place-items:center;border:1px solid #ccd9c9;border-radius:50%;background:#f4f6ec;color:#426d5e}
+
 .world-card b,.text-link{color:#365f53}
 .character-card{border-color:#d6dfd4;border-radius:15px;background:#fbfcf6;box-shadow:0 9px 24px #274b3b0d;transition:border-color .2s,transform .2s,box-shadow .2s}
 .character-card:hover{border-color:#bd9f61;transform:translateY(-3px);box-shadow:0 15px 32px #274b3b18}
@@ -201,7 +201,7 @@ body.night .header-read,body.night .directory-tools,body.night .gallery-controls
 body.night .header-read:hover,body.night .filters button:hover,body.night .reading-tools button:hover{background:#2c4b43}
 body.night .content h2,body.night .archive h1,body.night .character-profile h1,body.night .reading-wrap h1{color:#dce8d8}
 body.night .chapter-card,body.night .world-card,body.night .character-card{background:linear-gradient(145deg,#203b39,#1d3534);border-color:#405a50}
-body.night .chapter-num,body.night .world-card>span{background:#2b4941;border-color:#527064;color:#d1e2d3}
+body.night .chapter-num{background:#2b4941;border-color:#527064;color:#d1e2d3}
 body.night .character-caption small,body.night .kicker{color:#dfca91}
 body.night .reading-wrap .prose>.kicker{color:#dfca91}
 body.night .profile-description,body.night .reading-wrap .prose{color:#e2e7d9}
@@ -326,7 +326,9 @@ nav a{font:600 16px var(--serif);letter-spacing:.09em}
  background:url(images/cloudscape.webp) right center / auto 100% no-repeat;
  mask-image:linear-gradient(90deg,transparent 24%,#000 67%)
 }
-.archive-banner:before{background-size:max(915px,77vw) auto;background-position:right 44%}
+.archive-banner:before{background-image:url(images/companions.webp);left:auto;width:min(100%,clamp(720px,69vw,1110px));background-size:cover;background-position:right 40%;mask-image:linear-gradient(90deg,transparent,#000 50%)}
+.lore-archive .archive-banner:before{background-image:url(images/atlas.webp);width:min(100%,clamp(680px,62vw,970px))}
+.scene-archive .archive-banner:before{background-image:url(images/scenes/guanghan.webp);width:min(100%,max(680px,60vw));background-position:right 16%;mask-image:linear-gradient(90deg,transparent,#000 60%)}
 .banner-copy{padding:37px 0 39px}
 .archive-banner h1,.profile-copy h1{font:400 clamp(56px,5vw,78px)/1.16 var(--brush);letter-spacing:.05em;margin:12px 0;color:#173e3c}
 .banner-copy p{margin:0;font:16px/1.7 var(--serif);letter-spacing:.05em}
@@ -393,12 +395,13 @@ body.night .character-profile figure{background:var(--surface)}
 body.night .profile-copy .primary{background:#d8be88;color:#193b3b}
 @media(max-width:1000px){
  .lore-list{grid-template-columns:repeat(2,1fr)}
- .archive-banner:before{background-position:68% 45%;mask-image:linear-gradient(90deg,transparent 30%,#000 75%)}
+ .archive-banner:before{mask-image:linear-gradient(90deg,transparent 38%,#000 68%)}
  .gallery-controls button{padding-inline:11px}
 }
 @media(max-width:760px){
  .archive>:not(.archive-banner),.banner-copy{width:calc(100% - 32px)}
- .archive-banner:before{background-size:max(620px,100%) auto;background-position:66% center;mask-image:linear-gradient(90deg,transparent 23%,#000 74%)}
+ .archive .archive-banner:before{width:100%;background-size:auto 100%;background-position:right center;mask-image:linear-gradient(90deg,transparent max(46%,100% - 310px),#000 max(65%,100% - 170px))}
+ .scene-archive .archive-banner:before{background-size:auto 136%;background-position:right 15%;mask-image:linear-gradient(90deg,transparent max(50%,100% - 305px),#000 max(80%,100% - 140px))}
  .banner-copy{padding:30px 0}
  .banner-copy .eyebrow{justify-content:flex-start;gap:7px;font-size:12px}
  .banner-copy h1{font-size:clamp(37px,10vw,54px);margin:10px 0 0}
@@ -490,4 +493,28 @@ html:has(.art-viewer[open]){overflow:hidden}
  .chapter-art:not(.end-art) img{aspect-ratio:2/1}
  .chapter-art{margin:1em 0}
  .chapter-art .view-art:after{bottom:6px;right:6px;width:26px;height:26px;font-size:18px}
+}
+
+.world-grid .world-card{padding:0 0 16px;overflow:hidden}
+@media(min-width:761px) and (max-width:960px){.world-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.world-card img{display:block;width:100%;aspect-ratio:2.1;object-fit:cover;margin-bottom:6px}
+.world-card img[src="images/atlas.webp"]{object-position:right}
+.world-card :is(small,strong,b){padding-inline:16px}
+body.night .archive .archive-banner:before{opacity:.76;filter:brightness(.74) saturate(.82)}
+body.night .world-card img{filter:brightness(.8)}
+.world-section:has(.world-grid) .section-heading a:first-of-type{margin-left:auto}
+@media(max-width:600px){
+ .world-section:has(.world-grid) .section-heading{display:grid;grid-template-columns:auto 1fr;gap:4px 24px;margin-bottom:12px}
+ .world-section:has(.world-grid) .section-heading>div{grid-column:1/-1}
+ .world-section:has(.world-grid) .text-link{min-height:44px}
+ .gallery-controls .gallery-filters{display:grid;grid-template-columns:1fr 1.4fr 1fr 1.4fr;width:100%;gap:4px}
+ .gallery-controls .gallery-filters button{white-space:nowrap;padding-inline:2px}
+ .scene-toolbar .filters{gap:5px}
+ .scene-toolbar .filters button{padding-inline:clamp(6px,2.2vw,12px)}
+}
+@media(max-width:480px){
+ .world-grid{gap:10px}
+ .world-card :is(small,strong,b){padding-inline:10px}
+ .world-card img{aspect-ratio:1.65}
+ .world-card strong{font-size:clamp(14px,4vw,17px);text-wrap:balance;padding-inline:clamp(4px,calc(12.5vw - 36px),10px)}
 }

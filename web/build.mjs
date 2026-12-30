@@ -69,7 +69,13 @@ for (const c of chapters) {
   if (!summaries.get(c.n)) throw Error('缺少用于目录搜索的分章梗概，章号 ' + c.n);
 }
 const chapterRows = chapters.map(c => `<a class="chapter-card" data-chapter data-volume="${c.volume}" data-number="${c.n}" data-numeral="${nums[c.n-1]}" data-search="${escape(c.title+' '+summaries.get(c.n))}" href="chapters/${pad(c.n)}.html"><span class="chapter-num">${pad(c.n)}</span><span class="chapter-info"><small>第${nums[c.n-1]}章</small><strong>${escape(c.title)}</strong></span><span class="card-arrow">${icon('chevron',16)}</span></a>`).join('');
-const worldCards = lore.filter(l => l.group === '世界总纲' || ['创世神系谱','混元杀神领域与禁术','世界树与科技纪元'].includes(l.title)).map(l => `<a class="world-card" href="world/${l.id}.html"><span>${icon('tree',22)}</span><small>${escape(l.group)}</small><strong>${escape(l.title)}</strong><b>查看设定 ${icon('arrow',15)}</b></a>`).join('');
+const covers = {
+  '设定总纲': 'atlas',
+  '创世神系谱': 'characters/creator-origin',
+  '混元杀神领域与禁术': 'characters/nameless-one',
+  '世界树与科技纪元': 'scenes/worldtree'
+};
+const worldCards = lore.filter(l => covers[l.title]).map(l => `<a class="world-card" href="world/${l.id}.html"><img src="images/${covers[l.title]}.webp" alt="" loading="lazy"><small>${escape(l.group)}</small><strong>${escape(l.title)}</strong><b>查看设定 ${icon('arrow',15)}</b></a>`).join('');
 const characterCard = (c,base='',showDescription=false) => {
   const hasPortrait = portraitIds.has(c.id);
   const image = hasPortrait ? `${base}images/characters/${c.id}.webp` : `${base}images/characters/placeholder.svg`;
@@ -103,7 +109,7 @@ const archiveBanner = (title, label, summary) => `
     </div>
   </header>`;
 const loreGroups = [...new Set(lore.map(l=>l.group))];
-const loreIndex = `<main class="content archive">
+const loreIndex = `<main class="content archive lore-archive">
   ${archiveBanner('世界设定','万界卷宗', '神系、地理与秘术，共收录 ' + lore.length + ' 篇设定。')}
   ${loreGroups.map(group=>{
     const entries = lore.filter(l=>l.group===group);
@@ -194,6 +200,8 @@ for (const l of lore) {
 }
 for (const f of ['style.css','app.js','title.ttf','OFL.txt']) await copyFile(path.join(here,f),path.join(out,f));
 await copyFile(path.join(root,'assets/images/七仙女.webp'),path.join(out,'images/七仙女.webp'));
-await copyFile(path.join(root,'assets/images/cloudscape.webp'),path.join(out,'images/cloudscape.webp'));
+for (const file of ['cloudscape.webp','atlas.webp','companions.webp']) {
+  await copyFile(path.join(root,'assets/images',file),path.join(out,'images',file));
+}
 await save('.nojekyll','');
 console.log(`已生成 ${chapters.length} 章、${lore.length} 篇设定 → ${out}`);

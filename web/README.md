@@ -35,6 +35,10 @@ npx --yes http-server web/_site
 - 画廊提供小图、中图、大图三档（2026-12-17）：桌面 6/4/3 列、平板 5/4/2 列、手机 3/2/1 列，默认中图；选择存于本机 `mengshenlu:gallerySize`，不影响分类筛选、简介与占位。
 - 新增或替换画像后运行 `node web/build.mjs` 与 `node web/check.mjs`，前者重建 `web/_site/`，后者核对人物卡片、分类、画像回退和本地链接。
 
+## 内页题图
+
+人物画廊的 `companions.webp` 以凤翱和凤九的现有肖像为参考绘制。世界设定使用星图长卷 `atlas.webp`，世界场景图沿用广寒宫原画。前两张题图存放在 `assets/images/`，主景靠右，左侧为标题留白。首页四张设定封面由 `web/build.mjs` 中的 `covers` 按卷宗标题关联。
+
 ## 世界场景图
 
 在场景记录中设置 `chapter` 可将原画放在对应章题下方，并在场景页提供回读入口。每章最多关联一幅图。设置 `ending: true` 可改为放在正文末尾、本章记之前。场景区域筛选项由 `realm` 自动生成。

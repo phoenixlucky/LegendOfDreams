@@ -124,6 +124,12 @@ for (const [i, [, number, title]] of titles.entries()) {
 if (home.includes('<p>凤雏门下六弟子')) throw Error('首页精选人物卡片不应显示完整简介');
 if (!home.includes('<section class="hero hero-cloudscape">') || !home.includes('class="landscape"')) throw Error('首页缺少云海仙山主视觉');
 const styles = await readFile(path.join(out,'style.css'),'utf8');
+for (const [, image] of styles.matchAll(/url\(["']?(images\/[^"')]+)["']?\)/g)) {
+  await access(path.join(out, image));
+}
+const covers = [...home.matchAll(/class="world-card"[^>]*><img src="([^"]+)"/g)];
+if (covers.length !== 4 || new Set(covers.map(match => match[1])).size !== 4)
+  throw Error('首页应有四幅不同的设定封面');
 for (const marker of ['.hero-cloudscape', '.landscape', 'font-display:swap', '@media(prefers-reduced-motion:reduce)', ':focus-visible', '.character-card:focus-visible', '.kicker{color:#80693b', '.reading-wrap .prose>.kicker{color:#80693b', 'body.night .reading-wrap .prose>.kicker{color:#dfca91']) {
   if (!styles.includes(marker)) throw Error(`全站样式缺少视觉或无障碍规则：${marker}`);
 }
