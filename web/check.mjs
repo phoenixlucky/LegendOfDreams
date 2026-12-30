@@ -92,6 +92,17 @@ for (const character of characters) {
   if (!detail.includes(`<img src="${detailImage}" alt="${hasPortrait ? `${character.name}角色肖像` : `${character.name}角色画像待补`}">`)) throw Error(`人物详情页肖像未正确生成：${character.name}`);
 }
 const home = await readFile(path.join(out,'index.html'),'utf8');
+const synopsis = await readFile(path.join(siteRoot,'目录与梗概.md'),'utf8');
+const titles = [...synopsis.matchAll(/^\|[^|]+\|\s*(\d+)\s*\|\s*([^|]+?)\s*\|/gm)];
+if (titles.length !== 30) throw Error('总章目应列出三十章');
+for (const [i, [, number, title]] of titles.entries()) {
+  if (+number !== i + 1) throw Error('总章目章号不连续：' + number);
+  const url = 'chapters/' + number.padStart(2,'0') + '.html';
+  const chapter = await readFile(path.join(out,url),'utf8');
+  const card = home.split('href="' + url + '"').find(part => part.startsWith('><span class="chapter-num"'));
+  if (!card?.split('</a>')[0].includes('<strong>' + title + '</strong>') ||
+      !chapter.includes('<h1>' + title + '</h1>')) throw Error('章题与总章目不符：' + url + ' 应为 ' + title);
+}
 if (home.includes('<p>凤雏门下六弟子')) throw Error('首页精选人物卡片不应显示完整简介');
 if (!home.includes('<section class="hero hero-cloudscape">') || !home.includes('class="landscape"')) throw Error('首页缺少云海仙山主视觉');
 const styles = await readFile(path.join(out,'style.css'),'utf8');

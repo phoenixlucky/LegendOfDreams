@@ -18,12 +18,12 @@ for (const file of files) {
   const n = nums.indexOf(match[1]) + 1;
   const raw = await readFile(path.join(chapterDir, file), 'utf8');
   const lines = raw.trim().split(/\r?\n/);
-  const first = lines.findIndex(line => line.trim());
-  const second = lines.findIndex((line,i) => i > first && line.trim());
-  const body = lines.slice(first + 1);
-  if (lines[first].startsWith('上古卷轴')) body.splice(0, second - first);
-  const content = body.join('\n').trim();
-  chapters.push({ n, title: match[2], body:content, volume: n <= 10 ? 1 : n <= 20 ? 2 : 3 });
+  // 前几章另有卷轴名，旧文件名只用于确定章号。
+  const heading = lines.findIndex(line => line.trim() && !line.startsWith('上古卷轴'));
+  if (heading < 0) throw Error('缺少章题：' + file);
+  const title = lines[heading].trim().replace(/^##\s*/, '').replace(/^梦神录[一二三四五六七八九十]+：/, '');
+  const content = lines.slice(heading + 1).join('\n').trim();
+  chapters.push({ n, title, body:content, volume: n <= 10 ? 1 : n <= 20 ? 2 : 3 });
 }
 chapters.sort((a,b) => a.n-b.n);
 if (new Set(chapters.map(c => c.n)).size !== chapters.length) throw Error('章节编号重复');
