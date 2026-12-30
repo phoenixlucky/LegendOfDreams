@@ -99,6 +99,13 @@ for (const [i, [, number, title]] of titles.entries()) {
   if (+number !== i + 1) throw Error('总章目章号不连续：' + number);
   const url = 'chapters/' + number.padStart(2,'0') + '.html';
   const chapter = await readFile(path.join(out,url),'utf8');
+  const article = chapter.split('<article')[1]?.split('</article>')[0] ?? '';
+  const parts = article.split('<details class="chapter-notes"><summary>本章记</summary>');
+  if (parts.length !== 2 || !parts[1].endsWith('</details>') ||
+      !parts[1].replace(/<[^>]+>/g, '').trim() || parts[0].includes('<h3>本章记</h3>'))
+    throw Error('章末应有一份默认收起的本章记 ' + url);
+  if (parts[0].split('“').length !== parts[0].split('”').length)
+    throw Error('正文双引号数量不匹配 ' + url);
   const card = home.split('href="' + url + '"').find(part => part.startsWith('><span class="chapter-num"'));
   if (!card?.split('</a>')[0].includes('<strong>' + title + '</strong>') ||
       !chapter.includes('<h1>' + title + '</h1>')) throw Error('章题与总章目不符：' + url + ' 应为 ' + title);

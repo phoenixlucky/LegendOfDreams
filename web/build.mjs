@@ -154,9 +154,21 @@ function markdown(raw) {
     return target ? `<a href="../world/${target.id}.html">${label}</a>` : label;
   });
 }
+const synopsis = await readFile(path.join(root, '目录与梗概.md'), 'utf8');
+const summaries = new Map([...synopsis.matchAll(/^(\d+)\. \*\*[^\n]+?\*\*(.+)$/gm)]
+  .map(([, number, text]) => [Number(number), text.trim()]));
+
+function chapterMarkdown({ n, body }) {
+  const [story, notes, extra] = body.split(/^### 本章记[ \t]*$/m);
+  const recap = notes?.trim() ?? summaries.get(n);
+  if (!recap || extra !== undefined) throw Error('本章记缺失或重复，章号 ' + n);
+  return markdown(story.trimEnd()) +
+    '<details class="chapter-notes"><summary>本章记</summary>' + markdown(recap) + '</details>';
+}
+
 for (const c of chapters) {
   const prev = chapters[chapters.indexOf(c)-1], next = chapters[chapters.indexOf(c)+1];
-  const body = `<main class="reading-wrap"><div class="reading-top"><a href="../index.html#chapters">← 章节目录</a><div class="reading-tools"><button id="smaller" aria-label="缩小字号">A−</button><button id="larger" aria-label="增大字号">A+</button><button id="theme">夜间</button></div></div><article class="prose" data-reading="${c.n}"><div class="kicker eyebrow">第${nums[c.volume-1]}卷 · 第${nums[c.n-1]}章</div><h1>${escape(c.title)}</h1>${markdown(c.body)}</article><div class="chapter-nav">${prev?`<a href="${pad(prev.n)}.html">← 上一章</a>`:'<span></span>'}${next?`<a href="${pad(next.n)}.html">下一章 →</a>`:'<a href="../index.html#chapters">返回目录 →</a>'}</div></main>`;
+  const body = `<main class="reading-wrap"><div class="reading-top"><a href="../index.html#chapters">← 章节目录</a><div class="reading-tools"><button id="smaller" aria-label="缩小字号">A−</button><button id="larger" aria-label="增大字号">A+</button><button id="theme">夜间</button></div></div><article class="prose" data-reading="${c.n}"><div class="kicker eyebrow">第${nums[c.volume-1]}卷 · 第${nums[c.n-1]}章</div><h1>${escape(c.title)}</h1>${chapterMarkdown(c)}</article><div class="chapter-nav">${prev?`<a href="${pad(prev.n)}.html">← 上一章</a>`:'<span></span>'}${next?`<a href="${pad(next.n)}.html">下一章 →</a>`:'<a href="../index.html#chapters">返回目录 →</a>'}</div></main>`;
   await save(`chapters/${pad(c.n)}.html`,page(c.title,'../','chapters',body));
 }
 for (const l of lore) {
