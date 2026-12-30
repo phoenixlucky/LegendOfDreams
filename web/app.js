@@ -97,17 +97,60 @@
     search.addEventListener('input', filter);
     filter();
   }
-  const characterFilters = [...document.querySelectorAll('[data-character-filter]')];
-  for (const button of characterFilters) button.addEventListener('click', () => {
-    for (const b of characterFilters) {
-      b.classList.toggle('selected',b === button);
-      b.setAttribute('aria-pressed',String(b === button));
-    }
-    for (const group of document.querySelectorAll('[data-character-group]')) {
-      group.hidden = button.dataset.characterFilter !== '全部' && group.dataset.characterGroup !== button.dataset.characterFilter;
-    }
-  });
   const gallery = document.querySelector('.archive[data-gallery-size]');
+  if (gallery) {
+    const buttons = [...gallery.querySelectorAll('[data-character-filter]')];
+    const query = gallery.querySelector('#portrait-query');
+    const reset = gallery.querySelector('.portrait-search button');
+    const status = gallery.querySelector('.portrait-search [role="status"]');
+    const key = 'mengshenlu:portraits';
+    let category = '全部';
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(key));
+      if (buttons.some(b => b.dataset.characterFilter === saved?.category)) category = saved.category;
+      if (typeof saved?.query === 'string') query.value = saved.query;
+    } catch {}
+
+    function filterPortraits() {
+      const terms = query.value.trim().normalize('NFKC').toLowerCase().split(/\s+/);
+      let total = 0;
+      for (const button of buttons) {
+        const active = category === button.dataset.characterFilter;
+        button.classList.toggle('selected', active);
+        button.setAttribute('aria-pressed', String(active));
+      }
+      for (const group of gallery.querySelectorAll('[data-character-group]')) {
+        let count = 0;
+        const included = category === '全部' || group.dataset.characterGroup === category;
+        for (const entry of group.querySelectorAll('.portrait-entry')) {
+          const label = [...entry.querySelectorAll('small,strong,.character-caption span')].map(n => n.textContent).join(' ').toLowerCase();
+          entry.hidden = !included || !terms.every(term => label.includes(term));
+          if (!entry.hidden) count++;
+        }
+        group.hidden = !count;
+        group.querySelector('h2 span').textContent = count + ' 位';
+        total += count;
+      }
+      reset.hidden = !query.value && category === '全部';
+      status.textContent = total ? '共 ' + total + ' 位' : '无匹配';
+      try { sessionStorage.setItem(key, JSON.stringify({category, query:query.value})); } catch {}
+    }
+    function clearPortraits() {
+      category = '全部';
+      query.value = '';
+      filterPortraits();
+    }
+    reset.onclick = () => { clearPortraits(); query.focus(); };
+    query.addEventListener('input', filterPortraits);
+    for (const button of buttons) button.onclick = () => {
+      category = button.dataset.characterFilter;
+      filterPortraits();
+    };
+    filterPortraits();
+    // 从其他入口打开小传时，旧筛选可能隐藏返回目标。
+    const target = document.getElementById(location.hash.slice(1));
+    if (target?.matches('.portrait-entry[hidden]')) clearPortraits();
+  }
   const gallerySizeButtons = gallery ? [...gallery.querySelectorAll('button[data-gallery-size]')] : [];
   function applyGallerySize(mode, persist = false) {
     if (!['small','medium','large'].includes(mode)) return;
@@ -137,9 +180,10 @@
   applyTheme();
   theme?.addEventListener('click', () => { set('night',get('night') !== 'true'); applyTheme(); });
 
-  for (const link of document.querySelectorAll('.view-art')) {
+  for (const link of document.querySelectorAll('.view-art,.portrait-zoom')) {
     if (!window.HTMLDialogElement) break;
-    const source = link.querySelector('img');
+    const portrait = link.matches('.portrait-zoom');
+    const source = portrait ? link.parentElement.querySelector('img') : link.querySelector('img');
     link.setAttribute('aria-label', '查看大图 · ' + source.alt);
     link.setAttribute('aria-haspopup', 'dialog');
     link.addEventListener('click', event => {
@@ -163,6 +207,45 @@
         stage.scrollTop = (stage.scrollHeight - stage.clientHeight) / 2;
       }
       zoom.onclick = image.onclick = toggleZoom;
+      if (portrait) {
+        const entries = [...gallery.querySelectorAll('.portrait-entry:not([hidden]) .portrait-zoom')];
+        let index = entries.indexOf(link);
+        const nav = document.createElement('div');
+        nav.className = 'art-controls portrait-nav';
+        nav.innerHTML = '<button>上一幅</button><span aria-live="polite"></span><button>下一幅</button>';
+        const [prev, next] = nav.querySelectorAll('button');
+        function show(offset) {
+          if (index + offset < 0 || index + offset >= entries.length) return;
+          if (stage.classList.contains('enlarged')) toggleZoom();
+          index += offset;
+          const current = entries[index];
+          image.src = current.href;
+          image.alt = current.parentElement.querySelector('img').alt;
+          viewer.setAttribute('aria-label', image.alt);
+          viewer.querySelector('span').textContent = current.parentElement.querySelector('strong').textContent;
+          nav.querySelector('span').textContent = (index + 1) + ' / ' + entries.length;
+          prev.disabled = index === 0;
+          next.disabled = index === entries.length - 1;
+        }
+        prev.onclick = () => show(-1);
+        next.onclick = () => show(1);
+        viewer.onkeydown = e => {
+          if (stage.classList.contains('enlarged')) {
+            if (['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)) {
+              e.preventDefault();
+              stage.scrollBy({left: e.key === 'ArrowLeft' ? -80 : e.key === 'ArrowRight' ? 80 : 0,
+                              top: e.key === 'ArrowUp' ? -80 : e.key === 'ArrowDown' ? 80 : 0});
+            }
+            return;
+          }
+          if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+            e.preventDefault();
+            show(e.key === 'ArrowLeft' ? -1 : 1);
+          }
+        };
+        viewer.append(nav);
+        show(0);
+      }
       close.onclick = () => viewer.close();
       stage.onclick = e => { if (e.target === stage) viewer.close(); };
       viewer.onclose = () => viewer.remove();

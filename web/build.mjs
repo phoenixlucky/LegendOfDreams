@@ -80,7 +80,9 @@ const characterCard = (c,base='',showDescription=false) => {
   const hasPortrait = portraitIds.has(c.id);
   const image = hasPortrait ? `${base}images/characters/${c.id}.webp` : `${base}images/characters/placeholder.svg`;
   const alt = hasPortrait ? `${c.name}角色肖像` : `${c.name}角色画像待补`;
-  return `<a class="character-card" data-character data-category="${escape(c.category)}" href="${base}characters/${c.id}.html"><div class="portrait${hasPortrait?'':' portrait-missing'}"><img src="${image}" alt="${escape(alt)}" loading="lazy"></div><div class="character-caption"><small>${escape(c.category)}</small><strong>${escape(c.name)}</strong><span>${escape(c.subtitle)}</span>${showDescription?`<p>${escape(c.description)}</p>`:''}</div></a>`;
+  const card = `<a class="character-card" data-character data-category="${escape(c.category)}" href="${base}characters/${c.id}.html"><div class="portrait${hasPortrait?'':' portrait-missing'}"><img src="${image}" alt="${escape(alt)}" loading="lazy"></div><div class="character-caption"><small>${escape(c.category)}</small><strong>${escape(c.name)}</strong><span>${escape(c.subtitle)}</span>${showDescription?`<p>${escape(c.description)}</p>`:''}</div></a>`;
+  if (!showDescription) return card;
+  return `<div class="portrait-entry" id="portrait-${c.id}">${card}<a class="portrait-zoom" href="${image}" aria-label="查看大图 · ${escape(c.name)}">⤢</a></div>`;
 };
 const home = `<main><section class="hero hero-cloudscape">
   <img class="landscape" src="images/cloudscape.webp" alt="" fetchpriority="high">
@@ -140,6 +142,11 @@ const categories = ['神灵与化身','旧界','科技纪元','天庭','仙门',
 const gallerySizes = [['small','小图'],['medium','中图'],['large','大图']];
 const gallery = `<main class="content archive" data-gallery-size="medium">
 ${archiveBanner("人物画廊","三界人物志","循着肖像，走近《梦神录》中的 " + characters.length + " 位人物。")}
+<div class="portrait-search">
+  <label class="search">${icon('search',17)}<input type="search" id="portrait-query" placeholder="搜索姓名、别名或身份" aria-label="搜索姓名、别名或身份"></label>
+  <span role="status">共 ${characters.length} 位</span>
+  <button type="button" hidden>重置</button>
+</div>
 <div class="gallery-controls">
   <div class="filters gallery-filters" role="group" aria-label="人物分类">${['全部',...categories].map((g,i)=>`<button class="${i===0?'selected':''}" data-character-filter="${g}" aria-pressed="${i===0}">${g}</button>`).join('')}</div>
   <div class="filters gallery-sizes" role="group" aria-labelledby="gallery-size-label"><span class="gallery-sizes-label" id="gallery-size-label">图片尺寸</span>${gallerySizes.map(([mode,label])=>`<button type="button" class="${mode==='medium'?'selected':''}" data-gallery-size="${mode}" aria-pressed="${mode==='medium'}">${label}</button>`).join('')}</div>
@@ -154,7 +161,7 @@ for (const c of characters) {
    const alt = hasPortrait ? `${c.name}角色肖像` : `${c.name}角色画像待补`;
    const sections = [['性情与辨识', c.traits], ['身份与关系', c.relationships], ['经历与现状', c.journey], ['人物补设', supplements[c.id]]];
    if (sections.some(([, value]) => typeof value !== 'string' || !value.trim())) throw Error('人物档案不完整：'+c.id);
-   const detail = `<main class="content character-detail"><a class="text-link" href="../characters.html">← 返回人物画廊</a><div class="character-profile"><figure><a class="view-art" href="${image}"><img src="${image}" alt="${escape(alt)}"></a></figure><div class="profile-copy"><div class="eyebrow">人物志 · ${escape(c.category)}</div><h1>${escape(c.name)}</h1><p class="profile-subtitle">${escape(c.subtitle)}</p><p class="profile-description">${escape(c.description)}</p><dl class="profile-facts">${sections.map(([label, value])=>`<div><dt>${label}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl><a class="primary" href="../world/${related.id}.html">相关设定 · ${escape(related.title)} ${icon('arrow')}</a></div></div></main>`;
+   const detail = `<main class="content character-detail"><a class="text-link" href="../characters.html#portrait-${c.id}">← 返回人物画廊</a><div class="character-profile"><figure><a class="view-art" href="${image}"><img src="${image}" alt="${escape(alt)}"></a></figure><div class="profile-copy"><div class="eyebrow">人物志 · ${escape(c.category)}</div><h1>${escape(c.name)}</h1><p class="profile-subtitle">${escape(c.subtitle)}</p><p class="profile-description">${escape(c.description)}</p><dl class="profile-facts">${sections.map(([label, value])=>`<div><dt>${label}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl><a class="primary" href="../world/${related.id}.html">相关设定 · ${escape(related.title)} ${icon('arrow')}</a></div></div></main>`;
    await save(`characters/${c.id}.html`,page(c.name,'../','characters',detail));
    if (hasPortrait) await copyFile(path.join(characterImageDir,c.id+'.webp'),path.join(out,'images/characters',c.id+'.webp'));
 }

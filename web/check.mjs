@@ -81,6 +81,11 @@ for (const character of characters) {
   if (hasPortrait && !card.includes(`alt="${character.name}角色肖像"`)) throw Error(`人物卡片原图替代文本不正确：${character.name}`);
   if (!hasPortrait && !card.includes(`alt="${character.name}角色画像待补"`)) throw Error(`人物卡片占位替代文本不正确：${character.name}`);
   const detail = await readFile(path.join(out,'characters',`${character.id}.html`),'utf8');
+  const anchor = 'portrait-' + character.id;
+  if (!gallery.includes('id="' + anchor + '"') ||
+      !detail.includes('href="../characters.html#' + anchor + '"') ||
+      !gallery.includes('class="portrait-zoom" href="' + source + '"'))
+    throw Error('人物画廊缺少原画入口或返回定位 ' + character.name);
   if (!detail.includes('人物补设')) throw Error(`人物详情缺少补设：${character.name}`);
   if (!detail.includes('class="profile-facts"')) throw Error(`人物详情缺少档案：${character.name}`);
   for (const field of ['traits','relationships','journey']) {

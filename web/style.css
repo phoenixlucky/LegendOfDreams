@@ -518,3 +518,32 @@ body.night .world-card img{filter:brightness(.8)}
  .world-card img{aspect-ratio:1.65}
  .world-card strong{font-size:clamp(14px,4vw,17px);text-wrap:balance;padding-inline:clamp(4px,calc(12.5vw - 36px),10px)}
 }
+
+.portrait-search{display:flex;align-items:center;gap:14px;margin-top:22px;color:var(--muted);font-size:14px;white-space:nowrap}
+.portrait-search .search{flex:1;min-width:0;max-width:420px}
+.portrait-search input{width:100%;font-size:16px}
+.portrait-search button{background:none;border:none;color:var(--jade);min-height:44px;padding:0 4px;text-decoration:underline;text-underline-offset:4px}
+.portrait-search+.gallery-controls{margin-top:12px}
+.portrait-entry{position:relative;min-width:0;container-type:inline-size}
+.portrait-entry .character-card{height:100%}
+.portrait-entry:target .character-card{outline:2px solid var(--gold);outline-offset:2px}
+.portrait-zoom{isolation:isolate;position:absolute;top:0;right:0;display:grid;place-items:center;width:44px;height:44px;font:21px/1 var(--sans);color:white;cursor:zoom-in}
+.portrait-zoom:before{content:"";position:absolute;width:30px;height:30px;border-radius:50%;background:#102c2bcc;border:1px solid #ffffff80;z-index:-1}
+@container (max-width:140px){
+ .portrait-zoom{top:calc(150cqi - 46px);font-size:17px}
+ .portrait-zoom:before{width:25px;height:25px}
+}
+.archive[data-gallery-size="small"] .character-caption :is(small,span,p){display:none}
+.archive[data-gallery-size="small"] .character-caption{text-align:center}
+@media(max-width:480px){
+ .portrait-search{gap:7px;font-size:13px;margin-top:14px}
+ .portrait-search .search{padding-inline:8px;gap:5px}
+ .portrait-search input{font-size:14px}
+ .portrait-search button{padding:0}
+}
+
+.art-viewer:has(.portrait-nav){grid-template-rows:auto minmax(0,1fr) auto}
+.portrait-nav{justify-content:center}
+.portrait-nav span{margin:0 10px;letter-spacing:0;font:15px var(--sans)}
+.portrait-nav button:disabled{opacity:.45;cursor:default}
+@media(max-width:480px){.art-controls{padding-inline:8px;gap:6px}.art-controls button{padding-inline:9px}.art-controls span{letter-spacing:0;font-size:14px}}
