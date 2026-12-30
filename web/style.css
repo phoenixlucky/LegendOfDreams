@@ -455,3 +455,6 @@ body.night .scene-caption b{color:#dfca91}
 .chapter-notes summary:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 .chapter-notes ul{padding-inline-start:1.4em;margin-top:0}
 .chapter-notes li+li{margin-top:.75em}
+
+html:has([data-reading]){scroll-padding-top:0;scroll-behavior:auto}
+.prose p[id^="read-"]{scroll-margin-top:1.5em}

@@ -101,6 +101,10 @@ for (const [i, [, number, title]] of titles.entries()) {
   const chapter = await readFile(path.join(out,url),'utf8');
   const article = chapter.split('<article')[1]?.split('</article>')[0] ?? '';
   const parts = article.split('<details class="chapter-notes"><summary>本章记</summary>');
+  const anchors = [...parts[0].matchAll(/<p id="(read-[a-f0-9]{16}-\d+)">/g)].map(m => m[1]);
+  if (!anchors.length || new Set(anchors).size !== anchors.length ||
+      parts[0].includes('<p>') || parts[1]?.includes('id="read-'))
+    throw Error('续读段落标识缺失、重复或误入章记 ' + url);
   if (parts.length !== 2 || !parts[1].endsWith('</details>') ||
       !parts[1].replace(/<[^>]+>/g, '').trim() || parts[0].includes('<h3>本章记</h3>'))
     throw Error('章末应有一份默认收起的本章记 ' + url);

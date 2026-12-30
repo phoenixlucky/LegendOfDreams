@@ -1,5 +1,6 @@
 import { readFile, readdir, mkdir, writeFile, copyFile, rm } from 'node:fs/promises';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { marked } from 'marked';
 import { scenes } from './scenes.mjs';
@@ -58,7 +59,7 @@ const icon = (name, size=18) => {
   };
   return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${shapes[name]}</svg>`;
 };
-const header = (base, active) => `<header class="site-header"><div class="header-inner"><a class="brand" href="${base}index.html">${logo}<span><strong>梦神录</strong><small>LEGEND OF DREAMS</small></span></a><nav aria-label="主导航"><a class="${active==='home'?'active':''}" href="${base}index.html">首页</a><a class="${active==='chapters'?'active':''}" href="${base}index.html#chapters">章节目录</a><a class="${active==='characters'?'active':''}" href="${base}characters.html">人物画廊</a><a class="${active==='lore'?'active':''}" href="${base}world.html">世界设定</a><a class="${active==='scenes'?'active':''}" href="${base}scenes.html">世界场景图</a></nav><a class="header-read" data-continue href="${base}chapters/01.html">${icon('book')}<span>继续阅读</span></a></div></header>`;
+const header = (base, active) => `<header class="site-header"><div class="header-inner"><a class="brand" href="${base}index.html">${logo}<span><strong>梦神录</strong><small>LEGEND OF DREAMS</small></span></a><nav aria-label="主导航"><a class="${active==='home'?'active':''}" href="${base}index.html">首页</a><a class="${active==='chapters'?'active':''}" href="${base}index.html#chapters">章节目录</a><a class="${active==='characters'?'active':''}" href="${base}characters.html">人物画廊</a><a class="${active==='lore'?'active':''}" href="${base}world.html">世界设定</a><a class="${active==='scenes'?'active':''}" href="${base}scenes.html">世界场景图</a></nav><a class="header-read" data-continue data-count="${chapters.length}" href="${base}chapters/01.html">${icon('book')}<span>继续阅读</span></a></div></header>`;
 const footer = base => `<footer><div><span>梦神录 · 东方奇幻长篇</span><a href="${base}index.html">返回首页 ↑</a></div></footer>`;
 const page = (title, base, active, content, extra='') => `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#193d3d"><title>${escape(title)} · 梦神录</title><link rel="stylesheet" href="${base}style.css"></head><body data-base="${base}">${header(base,active)}${content}${footer(base)}${extra}<script src="${base}app.js" defer></script></body></html>`;
 const chapterRows = chapters.map(c => `<a class="chapter-card" data-chapter data-volume="${c.volume}" data-search="${escape(c.title+' '+nums[c.n-1]+' '+c.n)}" href="chapters/${pad(c.n)}.html"><span class="chapter-num">${pad(c.n)}</span><span class="chapter-info"><small>第${nums[c.n-1]}章</small><strong>${escape(c.title)}</strong></span><span class="card-arrow">${icon('chevron',16)}</span></a>`).join('');
@@ -158,11 +159,22 @@ const synopsis = await readFile(path.join(root, '目录与梗概.md'), 'utf8');
 const summaries = new Map([...synopsis.matchAll(/^(\d+)\. \*\*[^\n]+?\*\*(.+)$/gm)]
   .map(([, number, text]) => [Number(number), text.trim()]));
 
+// 用段落内容定位，前文增删后仍能回到原段。重复段落按出现顺序区分。
+function anchorParagraphs(html) {
+  const counts = new Map();
+  return html.replace(/<p>([\s\S]*?)<\/p>/g, (_, content) => {
+    const key = createHash('sha256').update(content).digest('hex').slice(0, 16);
+    const count = (counts.get(key) ?? 0) + 1;
+    counts.set(key, count);
+    return '<p id="read-' + key + '-' + count + '">' + content + '</p>';
+  });
+}
+
 function chapterMarkdown({ n, body }) {
   const [story, notes, extra] = body.split(/^### 本章记[ \t]*$/m);
   const recap = notes?.trim() ?? summaries.get(n);
   if (!recap || extra !== undefined) throw Error('本章记缺失或重复，章号 ' + n);
-  return markdown(story.trimEnd()) +
+  return anchorParagraphs(markdown(story.trimEnd())) +
     '<details class="chapter-notes"><summary>本章记</summary>' + markdown(recap) + '</details>';
 }
 

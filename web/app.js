@@ -2,11 +2,50 @@
   const get = key => { try { return localStorage.getItem('mengshenlu:' + key); } catch { return null; } };
   const set = (key,value) => { try { localStorage.setItem('mengshenlu:' + key, String(value)); } catch {} };
   const reading = document.querySelector('[data-reading]');
-  if (reading) set('chapter', reading.dataset.reading);
   const resume = document.querySelector('[data-continue]');
-  const last = Number(get('chapter'));
-  if (resume && Number.isInteger(last) && last >= 1 && last <= 99) {
-    resume.href = document.body.dataset.base + 'chapters/' + String(last).padStart(2,'0') + '.html';
+  function updateResume() {
+    if (!resume) return;
+    const last = Number(get('chapter'));
+    const valid = Number.isInteger(last) && last >= 1 && last <= Number(resume.dataset.count);
+    const number = valid ? last : 1;
+    const anchor = get('position:' + number);
+    const hash = /^read-[a-f0-9]{16}-\d+$/.test(anchor) ? '#' + anchor : '';
+    resume.href = document.body.dataset.base + 'chapters/' + String(number).padStart(2,'0') + '.html' + hash;
+    resume.title = '继续阅读第' + number + '章';
+  }
+  if (reading) set('chapter', reading.dataset.reading);
+  updateResume();
+  window.addEventListener('pageshow', updateResume);
+  window.addEventListener('storage', updateResume);
+
+  if (reading) {
+    const paragraphs = [...reading.querySelectorAll('p[id^="read-"]')];
+    const chapter = reading.dataset.reading;
+    let timer;
+    function savePosition() {
+      if (!timer) return;
+      clearTimeout(timer);
+      timer = null;
+      // 找到阅读区上缘的段落，长章也只需查询少数几个段落的位置。
+      let lo = 0, hi = paragraphs.length;
+      const edge = parseFloat(getComputedStyle(reading).fontSize) * 1.5 + 1;
+      while (lo < hi) {
+        const mid = (lo + hi) >> 1;
+        if (paragraphs[mid].getBoundingClientRect().top <= edge) lo = mid + 1;
+        else hi = mid;
+      }
+      set('position:' + chapter, paragraphs[lo - 1]?.id ?? '');
+      set('chapter', chapter);
+      updateResume();
+    }
+    window.addEventListener('scroll', () => {
+      clearTimeout(timer);
+      timer = setTimeout(savePosition, 200);
+    }, { passive: true });
+    window.addEventListener('pagehide', savePosition);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) savePosition();
+    });
   }
   const cards = [...document.querySelectorAll('[data-chapter]')];
   const search = document.querySelector('#search');
