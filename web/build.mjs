@@ -117,13 +117,13 @@ await save('world.html',page('世界设定','','lore',loreIndex));
 const sceneImage = scene => scene.image;
 const sceneCard = (scene, index) => `<a class="scene-card" data-scene-realm="${escape(scene.realm)}" href="scenes/${scene.id}.html"><div class="scene-thumb"><img src="images/scenes/${sceneImage(scene)}" alt="${escape(scene.name)}场景原画" loading="lazy"><span>场景原画</span></div><div class="scene-caption"><small>${escape(scene.realm)} · ${escape(scene.place)}</small><h3>${escape(scene.name)}</h3><p>${escape(scene.description)}</p><b>查看场景 ${icon('arrow',16)}</b></div></a>`;
 const sceneIndex = `<main class="content archive scene-archive">${archiveBanner('世界场景图','WORLD SCENES','循着山川宫阙与万界奇景，探访梦神录中的故事发生地。')}
-<div class="scene-toolbar"><div class="filters" role="group" aria-label="场景区域">${['全部','天界','冥界','诸界'].map((r,i)=>`<button type="button" data-scene-filter="${r}" class="${i===0?'selected':''}" aria-pressed="${i===0}">${r}</button>`).join('')}</div><span class="scene-count" aria-live="polite">${scenes.length} 处场景</span></div>
+<div class="scene-toolbar"><div class="filters" role="group" aria-label="场景区域">${['全部', ...new Set(scenes.map(scene => scene.realm))].map((r,i)=>`<button type="button" data-scene-filter="${r}" class="${i===0?'selected':''}" aria-pressed="${i===0}">${r}</button>`).join('')}</div><span class="scene-count" aria-live="polite">${scenes.length} 处场景</span></div>
 <div class="scene-grid">${scenes.map(sceneCard).join('')}</div></main>`;
 await save('scenes.html',page('世界场景图','','scenes',sceneIndex));
 for (const scene of scenes) {
   const related = lore.find(l=>l.title===scene.lore);
   if (!related) throw Error('场景关联设定不存在：'+scene.lore);
-  const detail = `<main class="content scene-detail"><a class="text-link" href="../scenes.html">← 返回世界场景图</a><figure><img src="../images/scenes/${sceneImage(scene)}" alt="${escape(scene.name)}场景原画"><figcaption>场景原画 · 依据卷宗绘制</figcaption></figure><div class="scene-detail-copy"><div class="eyebrow">${escape(scene.realm)} · ${escape(scene.place)}</div><h1>${escape(scene.name)}</h1><p>${escape(scene.description)}</p><a class="text-link" href="../world/${related.id}.html">相关设定 · ${escape(related.title)} ${icon('arrow',16)}</a></div></main>`;
+  const detail = `<main class="content scene-detail"><a class="text-link" href="../scenes.html">← 返回世界场景图</a><figure><a class="view-art" href="../images/scenes/${sceneImage(scene)}"><img src="../images/scenes/${sceneImage(scene)}" alt="${escape(scene.name)}场景原画"></a><figcaption>场景原画 · ${scene.chapter ? `<a class="text-link" href="../chapters/${pad(scene.chapter)}.html">读第${nums[scene.chapter-1]}章</a>` : "依据卷宗绘制"}</figcaption></figure><div class="scene-detail-copy"><div class="eyebrow">${escape(scene.realm)} · ${escape(scene.place)}</div><h1>${escape(scene.name)}</h1><p>${escape(scene.description)}</p><a class="text-link" href="../world/${related.id}.html">相关设定 · ${escape(related.title)} ${icon('arrow',16)}</a></div></main>`;
   await save(`scenes/${scene.id}.html`,page(scene.name,'../','scenes',detail));
   const target = path.join(out,'images/scenes',sceneImage(scene));
   if (!scene.image) throw Error('场景缺少原画：'+scene.name);
@@ -148,7 +148,7 @@ for (const c of characters) {
    const alt = hasPortrait ? `${c.name}角色肖像` : `${c.name}角色画像待补`;
    const sections = [['性情与辨识', c.traits], ['身份与关系', c.relationships], ['经历与现状', c.journey], ['人物补设', supplements[c.id]]];
    if (sections.some(([, value]) => typeof value !== 'string' || !value.trim())) throw Error('人物档案不完整：'+c.id);
-   const detail = `<main class="content character-detail"><a class="text-link" href="../characters.html">← 返回人物画廊</a><div class="character-profile"><figure><img src="${image}" alt="${escape(alt)}"></figure><div class="profile-copy"><div class="eyebrow">人物志 · ${escape(c.category)}</div><h1>${escape(c.name)}</h1><p class="profile-subtitle">${escape(c.subtitle)}</p><p class="profile-description">${escape(c.description)}</p><dl class="profile-facts">${sections.map(([label, value])=>`<div><dt>${label}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl><a class="primary" href="../world/${related.id}.html">相关设定 · ${escape(related.title)} ${icon('arrow')}</a></div></div></main>`;
+   const detail = `<main class="content character-detail"><a class="text-link" href="../characters.html">← 返回人物画廊</a><div class="character-profile"><figure><a class="view-art" href="${image}"><img src="${image}" alt="${escape(alt)}"></a></figure><div class="profile-copy"><div class="eyebrow">人物志 · ${escape(c.category)}</div><h1>${escape(c.name)}</h1><p class="profile-subtitle">${escape(c.subtitle)}</p><p class="profile-description">${escape(c.description)}</p><dl class="profile-facts">${sections.map(([label, value])=>`<div><dt>${label}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl><a class="primary" href="../world/${related.id}.html">相关设定 · ${escape(related.title)} ${icon('arrow')}</a></div></div></main>`;
    await save(`characters/${c.id}.html`,page(c.name,'../','characters',detail));
    if (hasPortrait) await copyFile(path.join(characterImageDir,c.id+'.webp'),path.join(out,'images/characters',c.id+'.webp'));
 }
@@ -176,7 +176,10 @@ function chapterMarkdown({ n, body }) {
   const [story, notes, extra] = body.split(/^### 本章记[ \t]*$/m);
   const recap = notes?.trim() ?? summaries.get(n);
   if (!recap || extra !== undefined) throw Error('本章记缺失或重复，章号 ' + n);
-  return anchorParagraphs(markdown(story.trimEnd())) +
+  const scene = scenes.find(item => item.chapter === n);
+  const prose = anchorParagraphs(markdown(story.trimEnd()));
+  const art = scene ? `<figure class="chapter-art${scene.ending ? ' end-art' : ''}"><a class="view-art" href="../images/scenes/${scene.image}"><img src="../images/scenes/${scene.image}" alt="${escape(scene.name)}" ${scene.ending ? 'loading="lazy"' : ''}></a><figcaption><a href="../scenes/${scene.id}.html">${escape(scene.name)}</a></figcaption></figure>` : '';
+  return (scene?.ending ? prose + art : art + prose) +
     '<details class="chapter-notes"><summary>本章记</summary>' + markdown(recap) + '</details>';
 }
 

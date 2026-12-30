@@ -464,3 +464,30 @@ html:has([data-reading]){scroll-padding-top:0;scroll-behavior:auto}
 .prose p[id^="read-"]{scroll-margin-top:1.5em}
 
 #reset-search{min-height:44px;background:transparent;border:0;text-decoration:underline;text-underline-offset:4px;color:var(--jade)}
+
+/* 正文题图与原画浏览 */
+.view-art{display:block;position:relative;cursor:zoom-in}
+.view-art:after{content:"⤢";position:absolute;right:10px;bottom:10px;display:grid;place-items:center;width:32px;height:32px;background:#132b29c9;color:#fff9eb;font:22px/1 var(--sans);border:1px solid #ffffff66;border-radius:50%}
+.view-art:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+.chapter-art{margin:1.3em 0 1.5em}
+.chapter-art img{display:block;width:100%;aspect-ratio:5/2;object-fit:cover;border-radius:4px}
+.chapter-art figcaption{display:flex;justify-content:center;align-items:center;gap:14px;font:14px/2 var(--serif);letter-spacing:.18em;margin-top:6px}
+.chapter-art figcaption:before,.chapter-art figcaption:after{content:"";width:48px;height:1px;background:var(--gold)}
+.chapter-art figcaption a{text-decoration:none;color:var(--jade)}
+.chapter-art figcaption a:hover{text-decoration:underline}
+.prose[data-reading]>h1{word-break:keep-all;text-wrap:wrap}
+body.night .chapter-art img{filter:brightness(.8)}
+html:has(.art-viewer[open]){overflow:hidden}
+.art-viewer{padding:0;border:none;background:#0f1c1c;color:#f8f3e7;width:100%;height:100%;max-width:none;max-height:none;margin:0}
+.art-viewer[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
+.art-controls{display:flex;align-items:center;gap:10px;padding:8px 14px;background:#19312f}
+.art-controls span{margin-right:auto;font:16px var(--serif);letter-spacing:.08em}
+.art-controls button{background:none;color:inherit;border:1px solid #8c9d93;border-radius:6px;padding:0 14px;min-height:44px;white-space:nowrap}
+.art-stage{overflow:auto;overscroll-behavior:contain;min-width:0;display:flex}
+.art-stage img{display:block;margin:auto;flex:none;max-width:100%;max-height:100%;cursor:zoom-in}
+.art-stage.enlarged img{max-width:none;max-height:none;min-width:120%;cursor:zoom-out}
+@media(max-width:600px){
+ .chapter-art:not(.end-art) img{aspect-ratio:2/1}
+ .chapter-art{margin:1em 0}
+ .chapter-art .view-art:after{bottom:6px;right:6px;width:26px;height:26px;font-size:18px}
+}

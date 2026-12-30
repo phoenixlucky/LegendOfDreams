@@ -137,6 +137,39 @@
   applyTheme();
   theme?.addEventListener('click', () => { set('night',get('night') !== 'true'); applyTheme(); });
 
+  for (const link of document.querySelectorAll('.view-art')) {
+    if (!window.HTMLDialogElement) break;
+    const source = link.querySelector('img');
+    link.setAttribute('aria-label', '查看大图 · ' + source.alt);
+    link.setAttribute('aria-haspopup', 'dialog');
+    link.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      const viewer = document.createElement('dialog');
+      viewer.className = 'art-viewer';
+      viewer.setAttribute('aria-label', source.alt);
+      viewer.innerHTML = '<div class="art-controls"><span></span><button type="button" aria-pressed="false">放大</button><button type="button" autofocus>关闭</button></div><div class="art-stage"><img alt=""></div>';
+      const [zoom, close] = viewer.querySelectorAll('button');
+      const stage = viewer.querySelector('.art-stage');
+      const image = viewer.querySelector('img');
+      image.src = link.href;
+      image.alt = source.alt;
+      viewer.querySelector('span').textContent = source.alt;
+      function toggleZoom() {
+        const large = stage.classList.toggle('enlarged');
+        zoom.textContent = large ? '适应屏幕' : '放大';
+        zoom.setAttribute('aria-pressed', String(large));
+        stage.scrollLeft = (stage.scrollWidth - stage.clientWidth) / 2;
+        stage.scrollTop = (stage.scrollHeight - stage.clientHeight) / 2;
+      }
+      zoom.onclick = image.onclick = toggleZoom;
+      close.onclick = () => viewer.close();
+      stage.onclick = e => { if (e.target === stage) viewer.close(); };
+      viewer.onclose = () => viewer.remove();
+      document.body.append(viewer);
+      viewer.showModal();
+    });
+  }
   const sceneFilters = [...document.querySelectorAll('[data-scene-filter]')];
   for (const button of sceneFilters) button.addEventListener('click', () => {
     for (const b of sceneFilters) {

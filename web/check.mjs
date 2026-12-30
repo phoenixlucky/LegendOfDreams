@@ -138,5 +138,19 @@ for (const scene of scenes) {
   if (!scenePage.includes('href="scenes/'+scene.id+'.html"') ||
       !scenePage.includes('data-scene-realm="'+scene.realm+'"')) throw Error('场景画廊缺少：'+scene.name);
   const detail = await readFile(path.join(out,'scenes',scene.id+'.html'),'utf8');
+  if (!scenePage.includes('data-scene-filter="' + scene.realm + '"'))
+    throw Error('场景缺少区域筛选入口 ' + scene.realm);
+  if (scene.chapter) {
+    const url = 'chapters/' + String(scene.chapter).padStart(2,'0') + '.html';
+    const html = await readFile(path.join(out,url),'utf8');
+    const art = html.indexOf('src="../images/scenes/' + scene.image + '"');
+    const first = html.indexOf('<p id="read-');
+    const last = html.lastIndexOf('<p id="read-');
+    if (art < 0 || (scene.ending ? art < last : art > first) ||
+        art > html.indexOf('<details class="chapter-notes">') ||
+        !html.includes('href="../scenes/' + scene.id + '.html"') ||
+        !detail.includes('href="../' + url + '"'))
+      throw Error('章节插画位置或场景互链异常 ' + scene.name);
+  }
   if (!detail.includes(scene.name) || !detail.includes('../world/')) throw Error('场景详情缺少设定链接：'+scene.name);
 }
