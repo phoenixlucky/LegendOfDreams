@@ -157,7 +157,12 @@ for (const scene of scenes) {
     const art = html.indexOf('src="../images/scenes/' + scene.image + '"');
     const first = html.indexOf('<p id="read-');
     const last = html.lastIndexOf('<p id="read-');
-    if (art < 0 || (scene.ending ? art < last : art > first) ||
+    const figure = '<figure id="art-' + scene.id + '"';
+    const misplaced = scene.after
+      ? !html.includes(scene.after + '</p>' + figure) || art >= last
+      : scene.ending ? art < last : art > first;
+    if (art < 0 || misplaced || !html.includes(figure) ||
+        !detail.includes('href="../' + url + '#art-' + scene.id + '"') ||
         art > html.indexOf('<details class="chapter-notes">') ||
         !html.includes('href="../scenes/' + scene.id + '.html"') ||
         !detail.includes('href="../' + url + '"'))

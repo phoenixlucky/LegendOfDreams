@@ -131,7 +131,7 @@ await save('scenes.html',page('世界场景图','','scenes',sceneIndex));
 for (const scene of scenes) {
   const related = lore.find(l=>l.title===scene.lore);
   if (!related) throw Error('场景关联设定不存在：'+scene.lore);
-  const detail = `<main class="content scene-detail"><a class="text-link" href="../scenes.html">← 返回世界场景图</a><figure><a class="view-art" href="../images/scenes/${sceneImage(scene)}"><img src="../images/scenes/${sceneImage(scene)}" alt="${escape(scene.name)}场景原画"></a><figcaption>场景原画 · ${scene.chapter ? `<a class="text-link" href="../chapters/${pad(scene.chapter)}.html">读第${nums[scene.chapter-1]}章</a>` : "依据卷宗绘制"}</figcaption></figure><div class="scene-detail-copy"><div class="eyebrow">${escape(scene.realm)} · ${escape(scene.place)}</div><h1>${escape(scene.name)}</h1><p>${escape(scene.description)}</p><a class="text-link" href="../world/${related.id}.html">相关设定 · ${escape(related.title)} ${icon('arrow',16)}</a></div></main>`;
+  const detail = `<main class="content scene-detail"><a class="text-link" href="../scenes.html">← 返回世界场景图</a><figure><a class="view-art" href="../images/scenes/${sceneImage(scene)}"><img src="../images/scenes/${sceneImage(scene)}" alt="${escape(scene.name)}场景原画"></a><figcaption>场景原画 · ${scene.chapter ? `<a class="text-link" href="../chapters/${pad(scene.chapter)}.html">读第${nums[scene.chapter-1]}章</a> · <a class="text-link" href="../chapters/${pad(scene.chapter)}.html#art-${scene.id}">回到插画处</a>` : "依据卷宗绘制"}</figcaption></figure><div class="scene-detail-copy"><div class="eyebrow">${escape(scene.realm)} · ${escape(scene.place)}</div><h1>${escape(scene.name)}</h1><p>${escape(scene.description)}</p><a class="text-link" href="../world/${related.id}.html">相关设定 · ${escape(related.title)} ${icon('arrow',16)}</a></div></main>`;
   await save(`scenes/${scene.id}.html`,page(scene.name,'../','scenes',detail));
   const target = path.join(out,'images/scenes',sceneImage(scene));
   if (!scene.image) throw Error('场景缺少原画：'+scene.name);
@@ -191,8 +191,17 @@ function chapterMarkdown({ n, body }) {
   if (!recap || extra !== undefined) throw Error('本章记缺失或重复，章号 ' + n);
   const scene = scenes.find(item => item.chapter === n);
   const prose = anchorParagraphs(markdown(story.trimEnd()));
-  const art = scene ? `<figure class="chapter-art${scene.ending ? ' end-art' : ''}"><a class="view-art" href="../images/scenes/${scene.image}"><img src="../images/scenes/${scene.image}" alt="${escape(scene.name)}" ${scene.ending ? 'loading="lazy"' : ''}></a><figcaption><a href="../scenes/${scene.id}.html">${escape(scene.name)}</a></figcaption></figure>` : '';
-  return (scene?.ending ? prose + art : art + prose) +
+  const art = scene ? `<figure id="art-${scene.id}" class="chapter-art${scene.ending ? ' end-art' : ''}"><a class="view-art" href="../images/scenes/${scene.image}"><img src="../images/scenes/${scene.image}" alt="${escape(scene.name)}" ${scene.ending || scene.after ? 'loading="lazy"' : ''}></a><figcaption><a href="../scenes/${scene.id}.html">${escape(scene.name)}</a></figcaption></figure>` : '';
+  let illustrated = scene?.ending ? prose + art : art + prose;
+  if (scene?.after) {
+    const marker = escape(scene.after) + '</p>';
+    const index = prose.indexOf(marker);
+    if (scene.ending || index < 0 || index !== prose.lastIndexOf(marker))
+      throw Error('插画段落定位缺失或重复 ' + scene.name);
+    const split = index + marker.length;
+    illustrated = prose.slice(0, split) + art + prose.slice(split);
+  }
+  return illustrated +
     '<details class="chapter-notes"><summary>本章记</summary>' + markdown(recap) + '</details>';
 }
 

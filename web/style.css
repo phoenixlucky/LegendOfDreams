@@ -440,8 +440,16 @@ body.night .profile-facts dd{color:#e2e7d9}
 .scene-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-bottom:52px}
 .scene-card{display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--line);border-radius:7px;background:var(--surface);transition:transform .18s,border-color .18s}
 .scene-card:hover,.scene-card:focus-visible{transform:translateY(-3px);border-color:var(--gold)}
-.scene-thumb{position:relative;aspect-ratio:16/9;overflow:hidden;background:#c9d6c9}
+.scene-thumb{position:relative;aspect-ratio:var(--thumb-ratio,16/9);overflow:hidden;background:#c9d6c9}
 .scene-thumb img{width:100%;height:100%;display:block;object-fit:cover}
+.scene-card[href="scenes/cafe.html"] img{object-position:68% center}
+@media(min-width:951px){
+ .scene-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .scene-card{grid-column:span 2}
+ /* 尾行仅两张时，让横幅原画保留左右两侧。 */
+ .scene-card:nth-child(3n+1 of :not([hidden])):nth-last-child(2 of :not([hidden])),
+ .scene-card:nth-child(3n+2 of :not([hidden])):nth-last-child(1 of :not([hidden])){grid-column:span 3;--thumb-ratio:5/2}
+}
 .scene-thumb span{position:absolute;bottom:9px;right:9px;background:#193b3bcc;color:#fff8e8;padding:4px 8px;border-radius:3px;font-size:11px}
 .scene-caption{padding:17px 19px 19px;display:flex;flex-direction:column;flex:1;gap:5px}
 .scene-caption h3{font:600 25px/1.4 var(--serif);margin:0}
@@ -450,7 +458,7 @@ body.night .profile-facts dd{color:#e2e7d9}
 .scene-detail{padding-top:24px;padding-bottom:60px;max-width:1050px}
 .scene-detail figure{margin:20px 0 24px}
 .scene-detail figure img{display:block;width:100%;max-height:65vh;object-fit:contain;background:#213b37;border-radius:6px}
-.scene-detail figcaption{font-size:12px;color:var(--muted);margin-top:8px}
+.scene-detail figcaption{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:12px;color:var(--muted);margin-top:8px}
 .scene-detail-copy h1{font:400 clamp(42px,6vw,72px)/1.2 var(--brush);margin:10px 0}
 .scene-detail-copy p{font-size:18px;margin:12px 0 20px}
 body.night .scene-caption b{color:#dfca91}
@@ -472,7 +480,7 @@ html:has([data-reading]){scroll-padding-top:0;scroll-behavior:auto}
 .view-art{display:block;position:relative;cursor:zoom-in}
 .view-art:after{content:"⤢";position:absolute;right:10px;bottom:10px;display:grid;place-items:center;width:32px;height:32px;background:#132b29c9;color:#fff9eb;font:22px/1 var(--sans);border:1px solid #ffffff66;border-radius:50%}
 .view-art:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
-.chapter-art{margin:1.3em 0 1.5em}
+.chapter-art{margin:1.3em 0 1.5em;scroll-margin-top:1.5em}
 .chapter-art img{display:block;width:100%;aspect-ratio:5/2;object-fit:cover;border-radius:4px}
 .chapter-art figcaption{display:flex;justify-content:center;align-items:center;gap:14px;font:14px/2 var(--serif);letter-spacing:.18em;margin-top:6px}
 .chapter-art figcaption:before,.chapter-art figcaption:after{content:"";width:48px;height:1px;background:var(--gold)}
