@@ -180,9 +180,10 @@
   applyTheme();
   theme?.addEventListener('click', () => { set('night',get('night') !== 'true'); applyTheme(); });
 
-  for (const link of document.querySelectorAll('.view-art,.portrait-zoom')) {
+  for (const link of document.querySelectorAll('.view-art,.portrait-zoom,.scene-thumb')) {
     if (!window.HTMLDialogElement) break;
     const portrait = link.matches('.portrait-zoom');
+    const scene = link.matches('.scene-thumb');
     const source = portrait ? link.parentElement.querySelector('img') : link.querySelector('img');
     link.setAttribute('aria-label', '查看大图 · ' + source.alt);
     link.setAttribute('aria-haspopup', 'dialog');
@@ -207,13 +208,34 @@
         stage.scrollTop = (stage.scrollHeight - stage.clientHeight) / 2;
       }
       zoom.onclick = image.onclick = toggleZoom;
-      if (portrait) {
-        const entries = [...gallery.querySelectorAll('.portrait-entry:not([hidden]) .portrait-zoom')];
+      if (portrait || scene) {
+        const entries = [...document.querySelectorAll(portrait
+          ? '.portrait-entry:not([hidden]) .portrait-zoom'
+          : '.scene-card:not([hidden]) .scene-thumb')];
         let index = entries.indexOf(link);
+        const title = document.createElement('a');
+        title.className = 'art-title';
+        viewer.querySelector('span').replaceWith(title);
         const nav = document.createElement('div');
-        nav.className = 'art-controls portrait-nav';
+        nav.className = 'art-controls art-nav';
         nav.innerHTML = '<button>上一幅</button><span aria-live="polite"></span><button>下一幅</button>';
         const [prev, next] = nav.querySelectorAll('button');
+        const info = document.createElement('div');
+        const strip = document.createElement('div');
+        if (scene) {
+          viewer.classList.add('scene-viewer');
+          info.className = 'art-info';
+          info.innerHTML = '<small></small><p></p>';
+          strip.className = 'art-strip';
+          if (entries.length > 1) entries.forEach((entry, i) => {
+            const pick = document.createElement('button');
+            pick.append(entry.querySelector('img').cloneNode());
+            pick.onclick = () => show(i - index);
+            strip.append(pick);
+          });
+          info.append(strip);
+          viewer.append(info);
+        }
         function show(offset) {
           if (index + offset < 0 || index + offset >= entries.length) return;
           if (stage.classList.contains('enlarged')) toggleZoom();
@@ -222,13 +244,38 @@
           image.src = current.href;
           image.alt = current.parentElement.querySelector('img').alt;
           viewer.setAttribute('aria-label', image.alt);
-          viewer.querySelector('span').textContent = current.parentElement.querySelector('strong').textContent;
+          const detail = current.parentElement.querySelector(portrait ? '.character-card' : '.scene-caption');
+          title.href = detail.href;
+          title.textContent = detail.querySelector(portrait ? 'strong' : 'h3').textContent;
+          if (scene) {
+            info.querySelector('small').textContent = detail.querySelector('small').textContent;
+            info.querySelector('p').textContent = detail.querySelector('p').textContent;
+            [...strip.children].forEach((pick, i) => pick.setAttribute('aria-pressed', String(i === index)));
+            requestAnimationFrame(() => {
+              const active = strip.children[index];
+              if (active) strip.scrollLeft = active.offsetLeft - (strip.clientWidth - active.offsetWidth) / 2;
+            });
+          }
           nav.querySelector('span').textContent = (index + 1) + ' / ' + entries.length;
           prev.disabled = index === 0;
           next.disabled = index === entries.length - 1;
         }
         prev.onclick = () => show(-1);
         next.onclick = () => show(1);
+        // 只在适屏时接管单指横滑，放大后交给浏览器平移。
+        let start;
+        stage.onpointerdown = e => {
+          start = e.pointerType === 'touch' && e.isPrimary && !stage.classList.contains('enlarged') ? e : null;
+        };
+        stage.onpointercancel = () => { start = null; };
+        stage.onpointerup = e => {
+          if (!start || start.pointerId !== e.pointerId) return;
+          const dx = e.clientX - start.clientX, dy = e.clientY - start.clientY;
+          start = null;
+          if (Math.abs(dx) >= 45 && Math.abs(dx) > 1.5 * Math.abs(dy)) {
+            show(dx < 0 ? 1 : -1);
+          }
+        };
         viewer.onkeydown = e => {
           if (stage.classList.contains('enlarged')) {
             if (['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)) {
@@ -243,7 +290,7 @@
             show(e.key === 'ArrowLeft' ? -1 : 1);
           }
         };
-        viewer.append(nav);
+        if (entries.length > 1) viewer.append(nav);
         show(0);
       }
       close.onclick = () => viewer.close();
@@ -254,19 +301,28 @@
     });
   }
   const sceneFilters = [...document.querySelectorAll('[data-scene-filter]')];
-  for (const button of sceneFilters) button.addEventListener('click', () => {
-    for (const b of sceneFilters) {
-      b.classList.toggle('selected', b === button);
-      b.setAttribute('aria-pressed', String(b === button));
+  if (sceneFilters.length) {
+    const key = 'mengshenlu:realm';
+    let saved;
+    try { saved = sessionStorage.getItem(key); } catch {}
+    const target = document.getElementById(location.hash.slice(1))?.dataset.sceneRealm;
+    if (target && saved && saved !== '全部') saved = target;
+    for (const button of sceneFilters) button.onclick = () => selectRealm(button);
+    selectRealm(sceneFilters.find(b => b.dataset.sceneFilter === saved) || sceneFilters[0]);
+    function selectRealm(button) {
+      try { sessionStorage.setItem(key, button.dataset.sceneFilter); } catch {}
+      for (const b of sceneFilters) {
+        b.classList.toggle('selected', b === button);
+        b.setAttribute('aria-pressed', String(b === button));
+      }
+      let count = 0;
+      for (const card of document.querySelectorAll('[data-scene-realm]')) {
+        const visible = button.dataset.sceneFilter === '全部' || card.dataset.sceneRealm === button.dataset.sceneFilter;
+        card.hidden = !visible;
+        if (visible) count++;
+      }
+      const label = document.querySelector('.scene-count');
+      if (label) label.textContent = count + ' 处场景';
     }
-    let count = 0;
-    for (const card of document.querySelectorAll('[data-scene-realm]')) {
-      const visible = button.dataset.sceneFilter === '全部' || card.dataset.sceneRealm === button.dataset.sceneFilter;
-      card.hidden = !visible;
-      if (visible) count++;
-    }
-    const label = document.querySelector('.scene-count');
-    if (label) label.textContent = count + ' 处场景';
-  });
-
+  }
 })();
