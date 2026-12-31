@@ -149,6 +149,12 @@ for (const scene of scenes) {
   if (!scenePage.includes('href="scenes/'+scene.id+'.html"') ||
       !scenePage.includes('data-scene-realm="'+scene.realm+'"')) throw Error('场景画廊缺少：'+scene.name);
   const detail = await readFile(path.join(out,'scenes',scene.id+'.html'),'utf8');
+  const sceneAnchor = 'scene-' + scene.id;
+  const entry = scenePage.split('id="' + sceneAnchor + '"')[1]?.split('</article>')[0];
+  if (!entry?.includes('class="scene-thumb" href="images/scenes/' + scene.image + '"') ||
+      !entry.includes('class="scene-caption" href="scenes/' + scene.id + '.html"') ||
+      !detail.includes('href="../scenes.html#' + sceneAnchor + '"'))
+    throw Error('场景原画、详情入口或返回定位异常 ' + scene.name);
   if (!scenePage.includes('data-scene-filter="' + scene.realm + '"'))
     throw Error('场景缺少区域筛选入口 ' + scene.realm);
   if (scene.chapter) {
