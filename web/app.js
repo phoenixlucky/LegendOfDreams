@@ -3,6 +3,20 @@
   const set = (key,value) => { try { localStorage.setItem('mengshenlu:' + key, String(value)); } catch {} };
   const reading = document.querySelector('[data-reading]');
   const resume = document.querySelector('[data-continue]');
+  const siteMenu = document.querySelector('.site-menu');
+  if (siteMenu) {
+    const closeOutside = event => {
+      if (!siteMenu.contains(event.target)) siteMenu.open = false;
+    };
+    document.addEventListener('click', closeOutside);
+    document.addEventListener('focusin', closeOutside);
+    siteMenu.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && siteMenu.open) {
+        siteMenu.open = false;
+        siteMenu.querySelector('summary').focus();
+      }
+    });
+  }
   function updateResume() {
     if (!resume) return;
     const last = Number(get('chapter'));

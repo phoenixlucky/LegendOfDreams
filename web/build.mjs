@@ -59,7 +59,18 @@ const icon = (name, size=18) => {
   };
   return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${shapes[name]}</svg>`;
 };
-const header = (base, active) => `<header class="site-header"><div class="header-inner"><a class="brand" href="${base}index.html">${logo}<span><strong>梦神录</strong><small>LEGEND OF DREAMS</small></span></a><nav aria-label="主导航"><a class="${active==='home'?'active':''}" href="${base}index.html">首页</a><a class="${active==='chapters'?'active':''}" href="${base}index.html#chapters">章节目录</a><a class="${active==='characters'?'active':''}" href="${base}characters.html">人物画廊</a><a class="${active==='lore'?'active':''}" href="${base}world.html">世界设定</a><a class="${active==='scenes'?'active':''}" href="${base}scenes.html">世界场景图</a></nav><div class="header-actions"><a class="main-site" href="https://phoenixlucky.github.io/#sites" aria-label="返回主站的站点列表">主站 ${icon('arrow',15)}</a><a class="header-read" data-continue data-count="${chapters.length}" href="${base}chapters/01.html">${icon('book')}<span>继续阅读</span></a></div></div></header>`;
+const otherSites = [
+  ['theAIKing', 'The AI King'],
+  ['FrontEndEffect', '微光实验室'],
+  ['tao-of-strategy', '谋略之道'],
+  ['tech-stack-tree', '技术栈图谱'],
+  ['WindowsAlter', 'WindowsAlter'],
+  ['world_cup', '2026 世界杯预测'],
+];
+const siteMenu = `<details class="site-menu"><summary>其他网站</summary><div class="site-links">${otherSites.map(([slug, name]) =>
+  `<a href="https://phoenixlucky.github.io/${slug}/" target="_blank" rel="noopener">${name}${icon('arrow', 15)}</a>`
+).join('')}</div></details>`;
+const header = (base, active) => `<header class="site-header"><div class="header-inner"><a class="brand" href="${base}index.html">${logo}<span><strong>梦神录</strong><small>LEGEND OF DREAMS</small></span></a><nav aria-label="主导航"><a class="${active==='home'?'active':''}" href="${base}index.html">首页</a><a class="${active==='chapters'?'active':''}" href="${base}index.html#chapters">章节目录</a><a class="${active==='characters'?'active':''}" href="${base}characters.html">人物画廊</a><a class="${active==='lore'?'active':''}" href="${base}world.html">世界设定</a><a class="${active==='scenes'?'active':''}" href="${base}scenes.html">世界场景图</a></nav><div class="header-actions"><a class="main-site" href="https://phoenixlucky.github.io/#sites" aria-label="返回主站的站点列表">主站 ${icon('arrow',15)}</a>${siteMenu}<a class="header-read" data-continue data-count="${chapters.length}" href="${base}chapters/01.html">${icon('book')}<span>继续阅读</span></a></div></div></header>`;
 const footer = base => `<footer><div><span>梦神录 · 东方奇幻长篇</span><a href="${base}index.html">返回首页 ↑</a></div></footer>`;
 const page = (title, base, active, content, extra='') => `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#193d3d"><title>${escape(title)} · 梦神录</title><link rel="stylesheet" href="${base}style.css"></head><body data-base="${base}">${header(base,active)}${content}${footer(base)}${extra}<script src="${base}app.js" defer></script></body></html>`;
 const synopsis = await readFile(path.join(root, '目录与梗概.md'), 'utf8');
